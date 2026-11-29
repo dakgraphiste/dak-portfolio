@@ -10,6 +10,9 @@ import InSitu from '../../components/case/InSitu.astro';
 import BehanceReel from '../../components/case/BehanceReel.astro';
 import Showcase from '../../components/case/Showcase.astro';
 import Compare from '../../components/case/Compare.astro';
+import CaseStory from '../../components/case/CaseStory.astro';
+// études de cas « récit » (contenu JSON fourni avec le projet)
+const STORIES = import.meta.glob('../../content/projects/*.json', { eager: true, import: 'default' }) as Record<string, any>;
 import '../../styles/case.css';
 export function getStaticPaths() {
   return PROJECTS.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, index: i, next: PROJECTS[(i + 1) % PROJECTS.length], prev: PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length] } }));
@@ -53,9 +56,10 @@ const reelSlides = slidesAll.filter((s) => !boardPhotos.includes(s.src));
 const wallPosts = p.posts?.filter((u) => !boardPhotos.includes(u));
 // grand format du visuel principal quand il n'y a pas déjà de planches plein écran
 const showShowcase = !reelSlides.length && p.category !== 'Campagnes' && !p.compare; // les campagnes ont déjà leur mise en situation
+const storyData = p.story ? Object.entries(STORIES).find(([k]) => k.endsWith(`/${p.slug}.json`))?.[1] : null;
 const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
 ---
-<Base title={p.title} description={desc} image={p.cover} jsonld={ld} type="article">
+<Base title={p.seo?.title || p.title} description={p.seo?.description || desc} image={p.cover} jsonld={ld} type="article">
   <div class="cs-page" style={themeVars}>
   <section class="cs-hero" data-mouse-scope>
     <div class="cs-bg" data-mouse="-40"><img src={p.cover} alt={p.title} fetchpriority="high" /></div>
@@ -77,6 +81,8 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
     </section>
   )}
 
+  {storyData ? <CaseStory data={storyData} prefix={p.story!} video={{ src: '/videos/dydy-yeman-teaser-9x16.mp4', poster: '/videos/dydy-yeman-teaser-poster.jpg' }} /> : (
+  <>
   <Dossier p={p} num={String(index + 1).padStart(2, '0')} photos={boardPhotos} />
 
   {p.brand && (
@@ -97,6 +103,9 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
 
   {reelSlides.length > 0 && <BehanceReel slides={reelSlides} client={p.client} behance={p.behance} />}
 
+
+  </>
+  )}
 
   <p class="wrap" style="padding-top:40px;padding-bottom:110px">{p.behance ? <a href={p.behance} target="_blank" rel="noopener noreferrer" class="btn btn-line">Voir le projet complet sur Behance ↗</a> : <a href="/contact" class="btn btn-line">Un projet similaire ? Parlons-en →</a>}</p>
 
