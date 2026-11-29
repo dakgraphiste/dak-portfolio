@@ -1,37 +1,45 @@
 ---
 // Présentation « bento » en parallaxe : des grilles de tuiles (texte + projets) qui s'assemblent
 // au défilement, scène après scène, avec des objets 3D qui flottent à différentes profondeurs.
-import { PROJECTS, sm } from '../data/site';
+import { PROJECTS } from '../data/site';
 const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
-type Tile = { c: string; t?: string; s?: string; img?: string; href?: string; tone?: 'o' | 'k' | 'c' | 'w' };
+type Tile = { c: string; t?: string; s?: string; img?: string; href?: string; tone?: 'o' | 'k' | 'c' | 'w' | 'r' | 'b' | 'v' };
+// Projet à la une : présentation « bento » de l'affiche, scène après scène
+const FP = P['arsenal-man-city'];
+const F = Object.fromEntries((FP.slides || []).map((x) => [x.src.split('/').pop()!.split('.')[0], x.src]));
+const URL = `/projets/${FP.slug}`;
 // grille 12 × 6 ; c = "colonne-début / colonne-fin / ligne-début / ligne-fin"
 const SCENES: { tiles: Tile[] }[] = [
   { tiles: [
-    { c: '1/9/3/7', t: 'DAK.', s: 'graphiste', tone: 'o' },
-    { c: '9/13/1/7', img: '/images/davy.webp' },
-    { c: '1/5/1/3', t: 'Creative Director', s: '& Visual Strategist · Abidjan', tone: 'k' },
-    { c: '5/9/1/3', img: P['krokup'].cover },
+    { c: '1/8/1/4', t: 'ARSENAL', s: '● Projet à la une · Matchday', tone: 'r' },
+    { c: '8/13/1/7', img: F['ars-city-p02'], href: URL },
+    { c: '1/3/4/7', t: 'VS', tone: 'k' },
+    { c: '3/8/4/7', t: 'MAN CITY', s: 'Emirates Stadium · 16:30', tone: 'b' },
   ] },
   { tiles: [
-    { c: '1/8/1/4', t: 'BRAND', s: 'identity ✦ du brief à la charte', tone: 'k' },
-    { c: '8/13/1/4', img: P['chapn'].cover, href: '/projets/chapn' },
-    { c: '1/4/4/7', img: P['orika'].poster, href: '/projets/orika' },
-    { c: '4/9/4/7', img: P['lumora'].cover, href: '/projets/lumora' },
-    { c: '9/13/4/7', t: 'Krok’up', s: 'Logo · charte · packaging →', tone: 'o', href: '/projets/krokup' },
+    { c: '1/5/1/7', img: F['ars-city-src-stade'] },
+    { c: '5/13/1/3', t: 'LES INGRÉDIENTS', s: 'Un stade, un canon, un navire, quatre portraits', tone: 'c' },
+    { c: '5/9/3/7', img: F['ars-city-src-canon'] },
+    { c: '9/13/3/7', img: F['ars-city-src-navire'] },
   ] },
   { tiles: [
-    { c: '1/4/1/7', img: P['posters-coupe-du-monde-2026'].poster, href: '/projets/posters-coupe-du-monde-2026' },
-    { c: '4/10/1/4', t: 'AFFICHES', s: 'qui marquent ✦ sport · événements', tone: 'c' },
-    { c: '10/13/1/7', img: P['arsenal-man-city'].poster, href: '/projets/arsenal-man-city' },
-    { c: '4/7/4/7', img: P['posters-can-2025'].poster, href: '/projets/posters-can-2025' },
-    { c: '7/10/4/7', img: P['posters-football'].poster, href: '/projets/posters-football' },
+    { c: '1/4/1/7', img: F['ars-city-src-joueur3'] },
+    { c: '4/7/1/7', img: F['ars-city-src-joueur4'] },
+    { c: '7/10/1/7', img: F['ars-city-src-joueur2'] },
+    { c: '10/13/1/4', img: F['ars-city-src-joueur'] },
+    { c: '10/13/4/7', t: 'x4', s: 'portraits shootés séparément', tone: 'k' },
   ] },
   { tiles: [
-    { c: '1/6/1/4', img: P['budweiser'].cover, href: '/projets/budweiser' },
-    { c: '6/13/1/4', t: 'CAMPAGNES', s: '360° ✦ des marques qui comptent', tone: 'o' },
-    { c: '1/5/4/7', img: P['totalenergies-pakinou'].cover, href: '/projets/totalenergies-pakinou' },
-    { c: '5/9/4/7', img: P['kpalo-energie'].cover, href: '/projets/kpalo-energie' },
-    { c: '9/13/4/7', t: 'Tous les projets', s: 'Voir le portfolio →', tone: 'k', href: '/projets' },
+    { c: '1/5/1/7', img: F['ars-city-p01'] },
+    { c: '5/9/1/4', t: 'AVANT', s: 'le montage assemblé', tone: 'c' },
+    { c: '5/9/4/7', t: 'APRÈS', s: 'retouche · étalonnage · effets', tone: 'v' },
+    { c: '9/13/1/7', img: F['ars-city-p02'], href: URL },
+  ] },
+  { tiles: [
+    { c: '1/9/1/5', t: 'ÉTUDE DE CAS', s: 'Voir le projet complet →', tone: 'o', href: URL },
+    { c: '9/13/1/7', img: F['ars-city-p02'], href: URL },
+    { c: '1/5/5/7', t: 'Photomontage', tone: 'k' },
+    { c: '5/9/5/7', t: 'Retouche', tone: 'c' },
   ] },
 ];
 const SHAPES = [
@@ -39,7 +47,7 @@ const SHAPES = [
   ['etoile', 3, 74, 110, 1.3], ['ruban', 46, 90, 160, 0.8], ['bulles', 60, 4, 100, 1.9],
 ] as const;
 ---
-<section class="bz" data-bz aria-label="Présentation des expertises">
+<section class="bz" data-bz aria-label="Projet à la une : Arsenal vs Manchester City">
   <div class="bz-pin">
     <div class="bz-stage">
       {SCENES.map((sc, k) => (
@@ -48,7 +56,7 @@ const SHAPES = [
             const Tag = t.href ? 'a' : 'div';
             return (
               <Tag class:list={['bz-t', t.tone && `tone-${t.tone}`, { photo: t.img }]} style={`grid-area:${t.c.split('/').map(Number).reduce((a, n, j) => a + (j ? ' / ' : '') + n, '').replace(/^(\d+) \/ (\d+) \/ (\d+) \/ (\d+)$/, '$3 / $1 / $4 / $2')}`} href={t.href} data-bz-tile={i} data-cursor={t.href ? 'Voir' : undefined}>
-                {t.img && <img src={t.img.startsWith('/images/davy') ? t.img : sm(t.img).replace('-480.webp', '.webp')} alt="" loading="lazy" />}
+                {t.img && <img src={t.img} alt="" loading="lazy" />}
                 {t.t && <span class="bz-w" style={`font-size:clamp(20px, ${Math.min(24, 88 / Math.max(...t.t.split(' ').map((w) => w.length)))}cqi, 150px)`}>{t.t}</span>}
                 {t.s && <span class="bz-s">{t.s}</span>}
               </Tag>
@@ -74,6 +82,11 @@ const SHAPES = [
   .tone-o { background: var(--accent); color: #0A0A0A; }
   .tone-k { background: #0A0A0A; color: #fff; }
   .tone-c { background: #F4E6DC; color: #0A0A0A; }
+  .tone-r { background: #E1251B; color: #fff; }
+  .tone-b { background: #6CABDD; color: #0A2540; }
+  .tone-v { background: #4A1569; color: #fff; }
+  .tone-r .bz-s, .tone-v .bz-s { color: rgba(255,255,255,.8); }
+  .tone-b .bz-s { color: rgba(10,37,64,.75); }
   .bz-t { container-type: inline-size; }
   .bz-w { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 17cqi, 150px); line-height: .86; letter-spacing: -0.05em; }
   .tone-k .bz-w { font-size: clamp(22px, 13cqi, 90px); }

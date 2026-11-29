@@ -55,14 +55,6 @@ const logoStyles = [
 const logos = CLIENTS.map((n, i) => ({ n, st: logoStyles[i % logoStyles.length] }));
 const row2 = logos.slice(4).concat(logos.slice(0, 4));
 const brand = 'dak.graphiste'.split('');
-// Projet à la une : versions de l'affiche + photos de départ (ingrédients)
-const FP = P['arsenal-man-city'];
-const FS = Object.fromEntries((FP.slides || []).map((x) => [x.src.split('/').pop()!.split('.')[0], x.src]));
-const FEAT = {
-  p: FP, title: 'Arsenal vs Man City',
-  versions: [{ label: 'Après retouche', src: FS['ars-city-p02'], dot: '#4A1569' }, { label: 'Avant retouche', src: FS['ars-city-p01'], dot: '#FDEBE4' }],
-  ingredients: [['ars-city-src-stade', 'Le stade'], ['ars-city-src-canon', 'Le canon'], ['ars-city-src-navire', 'Le navire'], ['ars-city-src-joueur3', 'Portrait 1'], ['ars-city-src-joueur4', 'Portrait 2'], ['ars-city-src-joueur2', 'Portrait 3'], ['ars-city-src-joueur', 'Portrait 4']].map(([k, label]) => ({ src: FS[k], label })),
-};
 ---
 <Base title="Accueil">
   <!-- Intro -->
@@ -93,8 +85,6 @@ const FEAT = {
       <b>Davy Aymard Kouassi — dak.graphiste</b>
     </div>
   </section>
-
-  <BentoReel />
 
   <!-- Manifeste -->
   <section class="manifesto">
@@ -160,32 +150,8 @@ const FEAT = {
     </div>
   </section>
 
-  <!-- Projet à la une : les ingrédients convergent vers l'affiche -->
-  <section class="feat" data-feat>
-    <div class="feat-bg" aria-hidden="true"><img src={sm(FEAT.versions[0].src)} alt="" loading="lazy" /></div>
-    <div class="wrap feat-in">
-      <div class="feat-text">
-        <span class="eyebrow">● Projet à la une</span>
-        <h2 class="display">{FEAT.title}</h2>
-        <p>{FEAT.p.concept}</p>
-        <div class="feat-switch" role="group" aria-label="Avant ou après retouche">
-          {FEAT.versions.map((v, i) => <button type="button" data-feat-v={i} aria-pressed={i === 0 ? 'true' : 'false'}><i style={`background:${v.dot}`}></i>{v.label}</button>)}
-        </div>
-        <div class="feat-ing">
-          <span class="muted">Les ingrédients</span>
-          <div>{FEAT.ingredients.map((g) => <img src={sm(g.src)} alt={g.label} title={g.label} loading="lazy" />)}</div>
-        </div>
-        <a href={`/projets/${FEAT.p.slug}`} class="btn btn-accent" data-cursor="Voir">Voir l'étude de cas →</a>
-      </div>
-      <div class="feat-stage" data-mouse-scope>
-        {FEAT.ingredients.map((g, i) => <img class="feat-fly" src={sm(g.src)} alt="" aria-hidden="true" data-i={i} />)}
-        <div class="feat-poster" data-tilt>
-          {FEAT.versions.map((v, i) => <img src={v.src} srcset={srcset(v.src)} sizes="(max-width: 860px) 90vw, 520px" alt={`${FEAT.title} : ${v.label.toLowerCase()}`} class:list={{ on: i === 0 }} data-feat-img={i} loading="lazy" />)}
-          <span class="glare" data-glare aria-hidden="true"></span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- Projet à la une : présentation bento en parallaxe -->
+  <BentoReel />
 
   {SHOP_OPEN && (
     <section class="wrap shop-teaser">
@@ -334,35 +300,6 @@ const FEAT = {
   .tcard:hover .cap { opacity: 1; transform: none; }
   @media (hover: none) { .recent .strip { overflow-x: auto; width: auto; padding-top: 8px; scroll-snap-type: x mandatory; } .tcard { scroll-snap-align: start; width: 78vw; height: 100vw; max-height: 480px; } }
 
-  /* projet à la une */
-  .feat { position: relative; overflow: hidden; background: #120816; color: #fff; padding: 130px 0 120px; }
-  .feat-bg { position: absolute; inset: -60px; }
-  .feat-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.3); opacity: .45; transform: scale(1.1); }
-  .feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,5,12,.92) 0%, rgba(10,5,12,.55) 55%, rgba(10,5,12,.2) 100%); pointer-events: none; }
-  .feat-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 60px; align-items: center; }
-  @media (max-width: 900px) { .feat-in { grid-template-columns: 1fr; } }
-  .feat-text { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-  .feat-text .eyebrow { color: #FF7A3D; }
-  .feat-text h2 { margin: 0; font-size: clamp(44px, 6vw, 96px); line-height: .95; letter-spacing: -0.04em; }
-  .feat-text p { margin: 0; max-width: 520px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.78); }
-  .feat-switch { display: flex; gap: 8px; flex-wrap: wrap; }
-  .feat-switch button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font: 600 14px var(--font-body); cursor: pointer; transition: background-color .3s, border-color .3s; }
-  .feat-switch button i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
-  .feat-switch button[aria-pressed="true"] { background: #fff; color: #0A0A0A; border-color: #fff; }
-  .feat-ing { display: flex; flex-direction: column; gap: 10px; }
-  .feat-ing .muted { color: rgba(255,255,255,.6); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .feat-ing div { display: flex; }
-  .feat-ing img { width: 58px; height: 74px; object-fit: cover; border-radius: 10px; border: 2px solid #120816; margin-left: -12px; transition: transform .3s var(--ease); }
-  .feat-ing img:first-child { margin-left: 0; }
-  .feat-ing img:hover { transform: translateY(-8px) scale(1.15); z-index: 2; }
-  .feat-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 640px; }
-  .feat-poster { position: relative; width: min(500px, 82vw); aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; box-shadow: 0 60px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.12); transition: transform .4s var(--ease); z-index: 2; }
-  .feat-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s var(--ease), transform 1.2s var(--ease); transform: scale(1.04); }
-  .feat-poster img.on { opacity: 1; transform: none; }
-  .feat-poster .glare { position: absolute; inset: 0; pointer-events: none; }
-  .feat-fly { position: absolute; left: 50%; top: 50%; width: 150px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; box-shadow: 0 20px 40px -10px rgba(0,0,0,.6); z-index: 1; transform: translate(-50%, -50%); opacity: 0; }
-  @media (max-width: 900px) { .feat-stage { min-height: 0; padding: 40px 0; } .feat-fly { display: none; } }
-
   /* boutique */
   .shop-teaser { padding-top: 40px; padding-bottom: 110px; }
   .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
@@ -456,25 +393,4 @@ const FEAT = {
     });
   }
 
-  /* projet à la une : versions + ingrédients qui convergent vers l'affiche au défilement */
-  const feat = document.querySelector<HTMLElement>('[data-feat]');
-  if (feat) {
-    const imgs = [...feat.querySelectorAll<HTMLImageElement>('[data-feat-img]')];
-    const btns = [...feat.querySelectorAll<HTMLButtonElement>('[data-feat-v]')];
-    let cur = 0;
-    const show = (k: number) => { cur = k; imgs.forEach((im, i) => im.classList.toggle('on', i === k)); btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); };
-    btns.forEach((b, i) => b.addEventListener('click', () => { show(i); clearInterval(auto); }));
-    const auto = !reduced ? window.setInterval(() => show((cur + 1) % imgs.length), 4500) : 0;
-    const flies = [...feat.querySelectorAll<HTMLElement>('.feat-fly')];
-    if (!reduced && flies.length && window.matchMedia('(min-width: 901px)').matches) {
-      // position de départ : en éventail autour de l'affiche
-      const spots = [[-330, -230, -14], [330, -250, 12], [-360, 60, -8], [360, 40, 9], [-280, 280, 10], [300, 300, -12], [0, -330, 4]];
-      const tl = gsap.timeline({ scrollTrigger: { trigger: feat, start: 'top 75%', end: 'center 45%', scrub: 0.8 } });
-      flies.forEach((el, i) => {
-        const [x, y, r] = spots[i % spots.length];
-        tl.fromTo(el, { x, y, rotate: r, opacity: 1, scale: 1 }, { x: 0, y: 0, rotate: 0, scale: 0.55, opacity: 0, ease: 'power2.in' }, i * 0.04);
-      });
-      tl.fromTo(feat.querySelector('.feat-poster'), { scale: 0.82, rotate: -3 }, { scale: 1, rotate: 0, ease: 'power2.out' }, 0.15);
-    }
-  }
 </script>
