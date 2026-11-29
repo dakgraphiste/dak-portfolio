@@ -54,6 +54,14 @@ const logoStyles = [
 const logos = CLIENTS.map((n, i) => ({ n, st: logoStyles[i % logoStyles.length] }));
 const row2 = logos.slice(4).concat(logos.slice(0, 4));
 const brand = 'dak.graphiste'.split('');
+// Projet à la une : versions de l'affiche + photos de départ (ingrédients)
+const FP = P['arsenal-man-city'];
+const FS = Object.fromEntries((FP.slides || []).map((x) => [x.src.split('/').pop()!.split('.')[0], x.src]));
+const FEAT = {
+  p: FP, title: 'Arsenal vs Man City',
+  versions: [{ label: 'Version violette', src: FS['ars-city-p02'], dot: '#4A1569' }, { label: 'Version crème', src: FS['ars-city-p01'], dot: '#FDEBE4' }],
+  ingredients: [['ars-city-src-stade', 'Le stade'], ['ars-city-src-canon', 'Le canon'], ['ars-city-src-navire', 'Le navire'], ['ars-city-src-joueur3', 'Portrait 1'], ['ars-city-src-joueur4', 'Portrait 2'], ['ars-city-src-joueur2', 'Portrait 3'], ['ars-city-src-joueur', 'Portrait 4']].map(([k, label]) => ({ src: FS[k], label })),
+};
 ---
 <Base title="Accueil">
   <!-- Intro -->
@@ -149,29 +157,31 @@ const brand = 'dak.graphiste'.split('');
     </div>
   </section>
 
-  <!-- Jumelles : projet à la une -->
-  <section class="bino" data-bino data-cursor-hide>
-    <img class="bino-img" src={P['arsenal-man-city'].cover} alt="Projet à la une : Arsenal vs Manchester City" loading="lazy" />
-    <svg class="bino-view" viewBox="0 0 3200 2200" aria-hidden="true">
-      <defs>
-        <mask id="binoMask"><rect width="3200" height="2200" fill="#fff" /><circle cx="1390" cy="1100" r="260" fill="#000" /><circle cx="1810" cy="1100" r="260" fill="#000" /></mask>
-        <radialGradient id="binoVig" cx="50%" cy="50%" r="50%"><stop offset="0.78" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".85" /></radialGradient>
-      </defs>
-      <rect width="3200" height="2200" fill="#050505" mask="url(#binoMask)" />
-      <circle cx="1390" cy="1100" r="262" fill="url(#binoVig)" /><circle cx="1810" cy="1100" r="262" fill="url(#binoVig)" />
-      <g stroke="#fff" stroke-width="2.5" fill="none" opacity=".9">
-        <path d="M1440 980h-40v40 M1760 980h40v40 M1440 1220h-40v-40 M1760 1220h40v-40" />
-        <path d="M1588 990l12 12l12 -12 M1588 1232l12 -12l12 12 M1588 1244l12 -12l12 12" />
-        <path d="M1600 1085v30 M1585 1100h30 M1300 1100h250 M1650 1100h250" />
-        <path d="M1320 1092v16 M1350 1095v10 M1380 1092v16 M1410 1095v10 M1440 1092v16 M1470 1095v10 M1500 1092v16 M1530 1095v10 M1670 1095v10 M1700 1092v16 M1730 1095v10 M1760 1092v16 M1790 1095v10 M1820 1092v16 M1850 1095v10 M1880 1092v16" />
-        <path d="M1520 1180h160 M1520 1180v12 M1540 1180v7 M1560 1180v7 M1580 1180v7 M1600 1180v14 M1620 1180v7 M1640 1180v7 M1660 1180v7 M1680 1180v12" />
-        <path d="M1170 1030h14 M1170 1065h14 M1170 1100h22 M1170 1135h14 M1170 1170h14 M2016 1030h14 M2016 1065h14 M2008 1100h22 M2016 1135h14 M2016 1170h14" />
-      </g>
-      <g style="font:600 22px Inter,sans-serif" fill="#fff" opacity=".85"><text x="1110" y="1037">100</text><text x="1110" y="1072">150</text><text x="1110" y="1107" fill="#FF5A1F">200</text><text x="1110" y="1142">250</text><text x="1110" y="1177">300</text></g>
-    </svg>
-    <div class="bino-hud tl"><span class="eyebrow">● Projet à la une</span><span class="display" style="font-size:clamp(36px,4.6vw,68px)">Arsenal vs Man City</span><span style="color:#D9D9DE">Affiche Matchday · photomontage</span></div>
-    <div class="bino-hud tr">Zoom 2,5× · cible <span data-bino-xy>0720 / 0450</span></div>
-    <div class="bino-hud bt"><span style="color:#D9D9DE"><span class="only-hover">Bouge la souris pour explorer le projet</span><span class="only-touch">Le viseur balaie le projet</span></span><a href="/projets/arsenal-man-city" class="btn btn-accent">Voir l'étude de cas →</a></div>
+  <!-- Projet à la une : les ingrédients convergent vers l'affiche -->
+  <section class="feat" data-feat>
+    <div class="feat-bg" aria-hidden="true"><img src={sm(FEAT.versions[0].src)} alt="" loading="lazy" /></div>
+    <div class="wrap feat-in">
+      <div class="feat-text">
+        <span class="eyebrow">● Projet à la une</span>
+        <h2 class="display">{FEAT.title}</h2>
+        <p>{FEAT.p.concept}</p>
+        <div class="feat-switch" role="group" aria-label="Version de l'affiche">
+          {FEAT.versions.map((v, i) => <button type="button" data-feat-v={i} aria-pressed={i === 0 ? 'true' : 'false'}><i style={`background:${v.dot}`}></i>{v.label}</button>)}
+        </div>
+        <div class="feat-ing">
+          <span class="muted">Les ingrédients</span>
+          <div>{FEAT.ingredients.map((g) => <img src={sm(g.src)} alt={g.label} title={g.label} loading="lazy" />)}</div>
+        </div>
+        <a href={`/projets/${FEAT.p.slug}`} class="btn btn-accent" data-cursor="Voir">Voir l'étude de cas →</a>
+      </div>
+      <div class="feat-stage" data-mouse-scope>
+        {FEAT.ingredients.map((g, i) => <img class="feat-fly" src={sm(g.src)} alt="" aria-hidden="true" data-i={i} />)}
+        <div class="feat-poster" data-tilt>
+          {FEAT.versions.map((v, i) => <img src={v.src} srcset={srcset(v.src)} sizes="(max-width: 860px) 90vw, 520px" alt={`${FEAT.title} : ${v.label.toLowerCase()}`} class:list={{ on: i === 0 }} data-feat-img={i} loading="lazy" />)}
+          <span class="glare" data-glare aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
   </section>
 
   {SHOP_OPEN && (
@@ -321,15 +331,34 @@ const brand = 'dak.graphiste'.split('');
   .tcard:hover .cap { opacity: 1; transform: none; }
   @media (hover: none) { .recent .strip { overflow-x: auto; width: auto; padding-top: 8px; scroll-snap-type: x mandatory; } .tcard { scroll-snap-align: start; width: 78vw; height: 100vw; max-height: 480px; } }
 
-  /* jumelles */
-  .bino { position: relative; height: 100vh; min-height: 640px; overflow: hidden; background: #000; color: #fff; }
-  .bino-img { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; transform: scale(1.15); }
-  .bino-view { position: absolute; left: 50%; top: 50%; width: 3200px; height: 2200px; margin: -1100px 0 0 -1600px; pointer-events: none; }
-  .bino-hud { position: absolute; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
-  .bino-hud.tl { left: var(--gutter); top: 110px; display: flex; flex-direction: column; gap: 10px; }
-  .bino-hud.tr { right: var(--gutter); top: 116px; font: 600 13px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #D9D9DE; }
-  .bino-hud.bt { left: var(--gutter); right: var(--gutter); bottom: 48px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  @media (max-width: 700px) { .bino-hud.tr { display: none; } }
+  /* projet à la une */
+  .feat { position: relative; overflow: hidden; background: #120816; color: #fff; padding: 130px 0 120px; }
+  .feat-bg { position: absolute; inset: -60px; }
+  .feat-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.3); opacity: .45; transform: scale(1.1); }
+  .feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,5,12,.92) 0%, rgba(10,5,12,.55) 55%, rgba(10,5,12,.2) 100%); pointer-events: none; }
+  .feat-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 60px; align-items: center; }
+  @media (max-width: 900px) { .feat-in { grid-template-columns: 1fr; } }
+  .feat-text { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .feat-text .eyebrow { color: #FF7A3D; }
+  .feat-text h2 { margin: 0; font-size: clamp(44px, 6vw, 96px); line-height: .95; letter-spacing: -0.04em; }
+  .feat-text p { margin: 0; max-width: 520px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.78); }
+  .feat-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .feat-switch button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font: 600 14px var(--font-body); cursor: pointer; transition: background-color .3s, border-color .3s; }
+  .feat-switch button i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
+  .feat-switch button[aria-pressed="true"] { background: #fff; color: #0A0A0A; border-color: #fff; }
+  .feat-ing { display: flex; flex-direction: column; gap: 10px; }
+  .feat-ing .muted { color: rgba(255,255,255,.6); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .feat-ing div { display: flex; }
+  .feat-ing img { width: 58px; height: 74px; object-fit: cover; border-radius: 10px; border: 2px solid #120816; margin-left: -12px; transition: transform .3s var(--ease); }
+  .feat-ing img:first-child { margin-left: 0; }
+  .feat-ing img:hover { transform: translateY(-8px) scale(1.15); z-index: 2; }
+  .feat-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 640px; }
+  .feat-poster { position: relative; width: min(500px, 82vw); aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; box-shadow: 0 60px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.12); transition: transform .4s var(--ease); z-index: 2; }
+  .feat-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s var(--ease), transform 1.2s var(--ease); transform: scale(1.04); }
+  .feat-poster img.on { opacity: 1; transform: none; }
+  .feat-poster .glare { position: absolute; inset: 0; pointer-events: none; }
+  .feat-fly { position: absolute; left: 50%; top: 50%; width: 150px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; box-shadow: 0 20px 40px -10px rgba(0,0,0,.6); z-index: 1; transform: translate(-50%, -50%); opacity: 0; }
+  @media (max-width: 900px) { .feat-stage { min-height: 0; padding: 40px 0; } .feat-fly { display: none; } }
 
   /* boutique */
   .shop-teaser { padding-top: 40px; padding-bottom: 110px; }
@@ -388,18 +417,25 @@ const brand = 'dak.graphiste'.split('');
     });
   }
 
-  /* jumelles */
-  const bino = document.querySelector<HTMLElement>('[data-bino]')!;
-  const view = bino.querySelector<SVGElement>('.bino-view')!, img = bino.querySelector<HTMLElement>('.bino-img')!, xy = bino.querySelector('[data-bino-xy]')!;
-  const moveBino = (x: number, y: number, w: number, h: number) => {
-    gsap.to(view, { left: x, top: y, duration: .5, ease: 'power3.out' });
-    gsap.to(img, { x: (w / 2 - x) * 0.12, y: (h / 2 - y) * 0.12, duration: 1.1, ease: 'power3.out' });
-    xy.textContent = `${String(Math.round(x)).padStart(4, '0')} / ${String(Math.round(y)).padStart(4, '0')}`;
-  };
-  bino.addEventListener('mousemove', (e) => { const r = bino.getBoundingClientRect(); moveBino(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
-  bino.addEventListener('mouseleave', () => { const r = bino.getBoundingClientRect(); moveBino(r.width / 2, r.height / 2, r.width, r.height); });
-  view.style.left = '50%'; view.style.top = '50%';
-  if (!finePointer && !reduced) {
-    gsap.to(view, { left: '30%', duration: 4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  /* projet à la une : versions + ingrédients qui convergent vers l'affiche au défilement */
+  const feat = document.querySelector<HTMLElement>('[data-feat]');
+  if (feat) {
+    const imgs = [...feat.querySelectorAll<HTMLImageElement>('[data-feat-img]')];
+    const btns = [...feat.querySelectorAll<HTMLButtonElement>('[data-feat-v]')];
+    let cur = 0;
+    const show = (k: number) => { cur = k; imgs.forEach((im, i) => im.classList.toggle('on', i === k)); btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); };
+    btns.forEach((b, i) => b.addEventListener('click', () => { show(i); clearInterval(auto); }));
+    const auto = !reduced ? window.setInterval(() => show((cur + 1) % imgs.length), 4500) : 0;
+    const flies = [...feat.querySelectorAll<HTMLElement>('.feat-fly')];
+    if (!reduced && flies.length && window.matchMedia('(min-width: 901px)').matches) {
+      // position de départ : en éventail autour de l'affiche
+      const spots = [[-330, -230, -14], [330, -250, 12], [-360, 60, -8], [360, 40, 9], [-280, 280, 10], [300, 300, -12], [0, -330, 4]];
+      const tl = gsap.timeline({ scrollTrigger: { trigger: feat, start: 'top 75%', end: 'center 45%', scrub: 0.8 } });
+      flies.forEach((el, i) => {
+        const [x, y, r] = spots[i % spots.length];
+        tl.fromTo(el, { x, y, rotate: r, opacity: 1, scale: 1 }, { x: 0, y: 0, rotate: 0, scale: 0.55, opacity: 0, ease: 'power2.in' }, i * 0.04);
+      });
+      tl.fromTo(feat.querySelector('.feat-poster'), { scale: 0.82, rotate: -3 }, { scale: 1, rotate: 0, ease: 'power2.out' }, 0.15);
+    }
   }
 </script>
