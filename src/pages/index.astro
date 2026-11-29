@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Mascot from '../components/Mascot.astro';
 import { PRODUCTS, SHOP_OPEN } from '../data/shop';
 import { PROJECTS, CLIENTS, sm, srcset } from '../data/site';
+import BentoReel from '../components/BentoReel.astro';
 // pays cités dans le portfolio (Yango, FanMilk, Bavaria, Bonnet Rouge, La Vache qui rit)
 const MARKETS = 8;
 
@@ -59,7 +60,7 @@ const FP = P['arsenal-man-city'];
 const FS = Object.fromEntries((FP.slides || []).map((x) => [x.src.split('/').pop()!.split('.')[0], x.src]));
 const FEAT = {
   p: FP, title: 'Arsenal vs Man City',
-  versions: [{ label: 'Version violette', src: FS['ars-city-p02'], dot: '#4A1569' }, { label: 'Version crème', src: FS['ars-city-p01'], dot: '#FDEBE4' }],
+  versions: [{ label: 'Après retouche', src: FS['ars-city-p02'], dot: '#4A1569' }, { label: 'Avant retouche', src: FS['ars-city-p01'], dot: '#FDEBE4' }],
   ingredients: [['ars-city-src-stade', 'Le stade'], ['ars-city-src-canon', 'Le canon'], ['ars-city-src-navire', 'Le navire'], ['ars-city-src-joueur3', 'Portrait 1'], ['ars-city-src-joueur4', 'Portrait 2'], ['ars-city-src-joueur2', 'Portrait 3'], ['ars-city-src-joueur', 'Portrait 4']].map(([k, label]) => ({ src: FS[k], label })),
 };
 ---
@@ -92,6 +93,8 @@ const FEAT = {
       <b>Davy Aymard Kouassi — dak.graphiste</b>
     </div>
   </section>
+
+  <BentoReel />
 
   <!-- Manifeste -->
   <section class="manifesto">
@@ -165,7 +168,7 @@ const FEAT = {
         <span class="eyebrow">● Projet à la une</span>
         <h2 class="display">{FEAT.title}</h2>
         <p>{FEAT.p.concept}</p>
-        <div class="feat-switch" role="group" aria-label="Version de l'affiche">
+        <div class="feat-switch" role="group" aria-label="Avant ou après retouche">
           {FEAT.versions.map((v, i) => <button type="button" data-feat-v={i} aria-pressed={i === 0 ? 'true' : 'false'}><i style={`background:${v.dot}`}></i>{v.label}</button>)}
         </div>
         <div class="feat-ing">
@@ -414,6 +417,42 @@ const FEAT = {
       const r = strip.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
       const max = Math.max(0, track.scrollWidth - r.width);
       gsap.to(track, { x: -x * max, duration: 1, ease: 'power3.out' });
+    });
+  }
+
+  /* présentation bento : scènes qui s'assemblent au défilement */
+  const bz = document.querySelector<HTMLElement>('[data-bz]');
+  if (bz && !reduced && window.matchMedia('(min-width: 861px)').matches) {
+    const scenes = [...bz.querySelectorAll<HTMLElement>('[data-bz-scene]')];
+    const dots = [...bz.querySelectorAll<HTMLElement>('[data-bz-dot]')];
+    const pin = bz.querySelector<HTMLElement>('.bz-pin')!;
+    // directions d'entrée variées : chaque tuile arrive d'un côté différent
+    const from = [[0, 160], [140, 0], [-140, 0], [0, -160], [90, 120], [-90, 120]];
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    scenes.forEach((sc, k) => {
+      const tiles = [...sc.querySelectorAll<HTMLElement>('[data-bz-tile]')];
+      const at = k === 0 ? 0 : k * 2 - 1.2;
+      gsap.set(sc, { autoAlpha: k === 0 ? 1 : 0 });
+      tiles.forEach((t, i) => {
+        const [x, y] = from[(i + k) % from.length];
+        tl.fromTo(t, { x: `${x}%`, y: `${y}%`, scale: 0.7, rotate: (i % 2 ? 6 : -6), autoAlpha: 0 }, { x: 0, y: 0, scale: 1, rotate: 0, autoAlpha: 1, duration: 0.9 }, at + i * 0.12);
+      });
+      if (k > 0) tl.set(sc, { autoAlpha: 1 }, at);
+      tl.call(() => dots.forEach((d, j) => d.classList.toggle('on', j === k)), [], at + 0.2);
+      if (k < scenes.length - 1) tl.to(tiles, { y: '-60%', autoAlpha: 0, scale: 0.9, duration: 0.6, ease: 'power2.in', stagger: 0.05 }, at + 1.6);
+    });
+    ScrollTrigger.create({ trigger: bz, start: 'top top', end: () => `+=${innerHeight * scenes.length * 1.1}`, pin, scrub: 0.6, animation: tl, anticipatePin: 1,
+      onUpdate: (st) => { const k = Math.min(scenes.length - 1, Math.floor(st.progress * scenes.length)); dots.forEach((d, j) => d.classList.toggle('on', j === k)); } });
+    // objets 3D : parallaxe au défilement (profondeurs différentes) + à la souris
+    const shapes = [...bz.querySelectorAll<HTMLElement>('[data-bz-depth]')];
+    shapes.forEach((el, i) => {
+      const d = Number(el.dataset.bzDepth);
+      gsap.fromTo(el, { y: 240 * d, rotate: -20 * d }, { y: -240 * d, rotate: 25 * d + i * 8, ease: 'none', scrollTrigger: { trigger: bz, start: 'top top', end: () => `+=${innerHeight * scenes.length * 1.1}`, scrub: 1 } });
+      gsap.to(el, { scale: 1.08, duration: 2 + i * 0.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    });
+    if (finePointer) pin.addEventListener('mousemove', (e) => {
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      shapes.forEach((el) => { const d = Number(el.dataset.bzDepth); gsap.to(el, { x: -x * 60 * d, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
     });
   }
 

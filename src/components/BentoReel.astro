@@ -1,0 +1,98 @@
+---
+// Présentation « bento » en parallaxe : des grilles de tuiles (texte + projets) qui s'assemblent
+// au défilement, scène après scène, avec des objets 3D qui flottent à différentes profondeurs.
+import { PROJECTS, sm } from '../data/site';
+const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
+type Tile = { c: string; t?: string; s?: string; img?: string; href?: string; tone?: 'o' | 'k' | 'c' | 'w' };
+// grille 12 × 6 ; c = "colonne-début / colonne-fin / ligne-début / ligne-fin"
+const SCENES: { tiles: Tile[] }[] = [
+  { tiles: [
+    { c: '1/9/3/7', t: 'DAK.', s: 'graphiste', tone: 'o' },
+    { c: '9/13/1/7', img: '/images/davy.webp' },
+    { c: '1/5/1/3', t: 'Creative Director', s: '& Visual Strategist · Abidjan', tone: 'k' },
+    { c: '5/9/1/3', img: P['krokup'].cover },
+  ] },
+  { tiles: [
+    { c: '1/8/1/4', t: 'BRAND', s: 'identity ✦ du brief à la charte', tone: 'k' },
+    { c: '8/13/1/4', img: P['chapn'].cover, href: '/projets/chapn' },
+    { c: '1/4/4/7', img: P['orika'].poster, href: '/projets/orika' },
+    { c: '4/9/4/7', img: P['lumora'].cover, href: '/projets/lumora' },
+    { c: '9/13/4/7', t: 'Krok’up', s: 'Logo · charte · packaging →', tone: 'o', href: '/projets/krokup' },
+  ] },
+  { tiles: [
+    { c: '1/4/1/7', img: P['posters-coupe-du-monde-2026'].poster, href: '/projets/posters-coupe-du-monde-2026' },
+    { c: '4/10/1/4', t: 'AFFICHES', s: 'qui marquent ✦ sport · événements', tone: 'c' },
+    { c: '10/13/1/7', img: P['arsenal-man-city'].poster, href: '/projets/arsenal-man-city' },
+    { c: '4/7/4/7', img: P['posters-can-2025'].poster, href: '/projets/posters-can-2025' },
+    { c: '7/10/4/7', img: P['posters-football'].poster, href: '/projets/posters-football' },
+  ] },
+  { tiles: [
+    { c: '1/6/1/4', img: P['budweiser'].cover, href: '/projets/budweiser' },
+    { c: '6/13/1/4', t: 'CAMPAGNES', s: '360° ✦ des marques qui comptent', tone: 'o' },
+    { c: '1/5/4/7', img: P['totalenergies-pakinou'].cover, href: '/projets/totalenergies-pakinou' },
+    { c: '5/9/4/7', img: P['kpalo-energie'].cover, href: '/projets/kpalo-energie' },
+    { c: '9/13/4/7', t: 'Tous les projets', s: 'Voir le portfolio →', tone: 'k', href: '/projets' },
+  ] },
+];
+const SHAPES = [
+  ['spirale', 6, 14, 150, 0.9], ['sphere', 86, 8, 130, 1.6], ['anneau', 92, 70, 120, 0.6],
+  ['etoile', 3, 74, 110, 1.3], ['ruban', 46, 90, 160, 0.8], ['bulles', 60, 4, 100, 1.9],
+] as const;
+---
+<section class="bz" data-bz aria-label="Présentation des expertises">
+  <div class="bz-pin">
+    <div class="bz-stage">
+      {SCENES.map((sc, k) => (
+        <div class="bz-scene" data-bz-scene={k}>
+          {sc.tiles.map((t, i) => {
+            const Tag = t.href ? 'a' : 'div';
+            return (
+              <Tag class:list={['bz-t', t.tone && `tone-${t.tone}`, { photo: t.img }]} style={`grid-area:${t.c.split('/').map(Number).reduce((a, n, j) => a + (j ? ' / ' : '') + n, '').replace(/^(\d+) \/ (\d+) \/ (\d+) \/ (\d+)$/, '$3 / $1 / $4 / $2')}`} href={t.href} data-bz-tile={i} data-cursor={t.href ? 'Voir' : undefined}>
+                {t.img && <img src={t.img.startsWith('/images/davy') ? t.img : sm(t.img).replace('-480.webp', '.webp')} alt="" loading="lazy" />}
+                {t.t && <span class="bz-w" style={`font-size:clamp(20px, ${Math.min(24, 88 / Math.max(...t.t.split(' ').map((w) => w.length)))}cqi, 150px)`}>{t.t}</span>}
+                {t.s && <span class="bz-s">{t.s}</span>}
+              </Tag>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+    {SHAPES.map(([n, x, y, w, d]) => <img class="bz-3d" src={`/images/3d/${n}.webp`} alt="" aria-hidden="true" style={`left:${x}%;top:${y}%;width:${w}px`} data-bz-depth={d} loading="lazy" />)}
+    <div class="bz-dots" aria-hidden="true">{SCENES.map((_, k) => <i data-bz-dot={k}></i>)}</div>
+  </div>
+</section>
+
+<style is:global>
+  .bz { position: relative; background: var(--bg); }
+  .bz-pin { position: relative; height: 100vh; min-height: 620px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .bz-stage { position: relative; width: min(1400px, 92vw); aspect-ratio: 16 / 8.4; max-height: 82vh; }
+  .bz-scene { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 12px; }
+  .bz-t { position: relative; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(14px, 2vw, 28px); color: inherit; text-decoration: none; will-change: transform; }
+  .bz-t.photo { padding: 0; background: #222; }
+  .bz-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  a.bz-t:hover img { transform: scale(1.06); }
+  .tone-o { background: var(--accent); color: #0A0A0A; }
+  .tone-k { background: #0A0A0A; color: #fff; }
+  .tone-c { background: #F4E6DC; color: #0A0A0A; }
+  .bz-t { container-type: inline-size; }
+  .bz-w { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 17cqi, 150px); line-height: .86; letter-spacing: -0.05em; }
+  .tone-k .bz-w { font-size: clamp(22px, 13cqi, 90px); }
+  .bz-s { margin-top: 8px; font-weight: 700; font-size: clamp(12px, 1.25vw, 20px); }
+  .tone-o .bz-s, .tone-c .bz-s { color: rgba(10,10,10,.75); }
+  .tone-k .bz-s { color: #FF7A3D; }
+  .bz-3d { position: absolute; z-index: 5; pointer-events: none; filter: drop-shadow(0 24px 30px rgba(0,0,0,.25)); will-change: transform; }
+  .bz-dots { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 6; }
+  .bz-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background-color .3s, transform .3s; }
+  .bz-dots i.on { background: var(--accent); transform: scale(1.5); }
+  /* mobile / mouvement réduit : scènes empilées, sans épinglage */
+  @media (max-width: 860px) {
+    .bz-pin { height: auto; min-height: 0; display: block; padding: 60px 0 30px; }
+    .bz-stage { width: auto; aspect-ratio: auto; max-height: none; margin: 0 var(--gutter); display: flex; flex-direction: column; gap: 14px; }
+    .bz-scene { position: relative; inset: auto; aspect-ratio: 4 / 5; gap: 8px; }
+    .bz-t { border-radius: 14px; }
+    .bz-3d, .bz-dots { display: none; }
+  }
+  html.reduced .bz-pin { height: auto; display: block; padding: 60px 0; }
+  html.reduced .bz-stage { aspect-ratio: auto; max-height: none; display: flex; flex-direction: column; gap: 14px; margin: 0 auto; }
+  html.reduced .bz-scene { position: relative; aspect-ratio: 16 / 8.4; }
+</style>
