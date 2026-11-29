@@ -8,7 +8,7 @@ import BentoReel from '../components/BentoReel.astro';
 const MARKETS = 8;
 
 // Hero : diaporama plein écran des projets phares (lent travelling, fondu enchaîné)
-const HERO = ['krokup', 'budweiser', 'totalenergies-pakinou', 'kpalo-energie', 'chapn', 'posters-coupe-du-monde-2026'].map((slug) => PROJECTS.find((p) => p.slug === slug)!).map((p) => ({ img: p.cover, title: p.client, cat: p.categoryLabel, href: `/projets/${p.slug}` }));
+const HERO = ['arsenal-man-city', 'budweiser', 'totalenergies-pakinou', 'kpalo-energie', 'chapn', 'posters-coupe-du-monde-2026'].map((slug) => PROJECTS.find((p) => p.slug === slug)!).map((p) => ({ img: p.cover, title: p.client, cat: p.categoryLabel, href: `/projets/${p.slug}` }));
 const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 
 const IC = {
