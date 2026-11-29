@@ -7,8 +7,8 @@ import BentoReel from '../components/BentoReel.astro';
 // pays cités dans le portfolio (Yango, FanMilk, Bavaria, Bonnet Rouge, La Vache qui rit)
 const MARKETS = 8;
 
-const FAN = ['orika', 'budweiser', 'fanmilk', 'posters-coupe-du-monde-2026', 'bonnet-rouge', 'superclean', 'chapn', 'yango', 'bavaria-smalt', 'posters-can-2025', 'abodjama', 'totalenergies-pakinou'];
-const fan = FAN.map((slug) => PROJECTS.find((p) => p.slug === slug)!).map((p, i) => ({ img: p.poster, a: -6 - i * 15, d: i * 0.07, z: 30 - i }));
+// Hero : diaporama plein écran des projets phares (lent travelling, fondu enchaîné)
+const HERO = ['krokup', 'budweiser', 'totalenergies-pakinou', 'kpalo-energie', 'chapn', 'posters-coupe-du-monde-2026'].map((slug) => PROJECTS.find((p) => p.slug === slug)!).map((p) => ({ img: p.cover, title: p.client, cat: p.categoryLabel, href: `/projets/${p.slug}` }));
 const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 
 const IC = {
@@ -66,11 +66,10 @@ const brand = 'dak.graphiste'.split('');
 
   <!-- Hero -->
   <section class="hero" data-hero data-cursor-hide>
-    <div class="fan-scene" aria-hidden="true">
-      <div class="fan" data-fan>
-        {fan.map((c) => <div class="fan-card" style={`--a:${c.a}deg;animation-delay:${c.d}s;z-index:${c.z}`}><img src={sm(c.img)} alt="" decoding="async" /></div>)}
-      </div>
+    <div class="hero-bg" aria-hidden="true" data-hero-bg>
+      {HERO.map((h, i) => <div class:list={['hs', { on: i === 0 }]} data-hs={i}><img src={h.img} srcset={srcset(h.img)} sizes="100vw" alt="" decoding="async" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} /></div>)}
     </div>
+    <div class="hero-shade" aria-hidden="true"></div>
     <h1 class="hero-title" aria-label="Dak, graphiste"><span style="animation-delay:1.6s">D</span><span style="animation-delay:1.68s">a</span><span style="animation-delay:1.76s">k</span><span style="animation-delay:1.84s">.</span></h1>
     <div class="hero-id appear"><b>Davy Aymard Kouassi</b><span class="muted">Creative Director & Visual Strategist · Abidjan, Côte d'Ivoire</span></div>
     <div class="badge" aria-hidden="true">
@@ -78,12 +77,11 @@ const brand = 'dak.graphiste'.split('');
     </div>
     <div class="hero-foot appear">
       <p>Je conçois des <span class="rot-wrap"><span class="rot"><span>identités.</span><span>affiches.</span><span>logos.</span><span>univers.</span><span>identités.</span></span></span></p>
-      <span class="muted only-hover">Survole l'écran ↗</span><span class="muted only-touch">Fais défiler ↓</span>
+      <span class="muted">Fais défiler ↓</span>
     </div>
-    <div class="spot" aria-hidden="true" data-spot>
-      <span>Créons<br />l'inoubliable.</span>
-      <b>Davy Aymard Kouassi — dak.graphiste</b>
-    </div>
+    <nav class="hero-proj appear" aria-label="Projets phares">
+      {HERO.map((h, i) => <a href={h.href} class:list={{ on: i === 0 }} data-hs-link={i}><i><b></b></i><span><em>{h.cat}</em>{h.title}</span></a>)}
+    </nav>
   </section>
 
   <!-- Manifeste -->
@@ -217,13 +215,28 @@ const brand = 'dak.graphiste'.split('');
 
   /* hero */
   .hero { position: relative; height: 100svh; min-height: 680px; overflow: hidden; }
-  .fan-scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; perspective: 1400px; }
-  .fan { position: relative; width: 280px; height: 380px; transform-style: preserve-3d; transition: transform .9s var(--ease); transform: translateX(140px) rotateZ(-26deg) rotateX(14deg) rotateY(-22deg); }
-  .fan-card { position: absolute; inset: 0; border-radius: 30px; overflow: hidden; transform-origin: 0 50%; animation: fan 5s cubic-bezier(.65,0,.25,1) infinite alternate; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
-  .fan-card img { width: 100%; height: 100%; object-fit: cover; }
-  @keyframes fan { from { transform: rotateY(calc(var(--a) * .12)); } to { transform: rotateY(var(--a)); } }
-  .hero-title { position: absolute; left: 0; right: 0; top: 50%; margin: -.5em 0 0; z-index: 4; text-align: center; pointer-events: none; mix-blend-mode: difference; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: clamp(150px, 29vw, 440px); line-height: 1; letter-spacing: -0.07em; overflow: hidden; padding-bottom: .05em; }
+  .hero { background: #0A0A0A; color: #fff; }
+  .hero-bg { position: absolute; inset: 0; overflow: hidden; }
+  .hs { position: absolute; inset: -4%; opacity: 0; transition: opacity 1.6s ease; }
+  .hs.on { opacity: 1; }
+  .hs img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+  .hs.on img { animation: kb 9s linear both; }
+  @keyframes kb { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-1.5%, -1%); } }
+  .hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(10,10,10,.42) 0%, rgba(10,10,10,.7) 65%, rgba(10,10,10,.92) 100%), linear-gradient(180deg, rgba(10,10,10,.55) 0%, rgba(10,10,10,0) 30%, rgba(10,10,10,0) 60%, rgba(10,10,10,.85) 100%); }
+  .hero-title { position: absolute; left: 0; right: 0; top: 50%; margin: -.5em 0 0; z-index: 4; text-align: center; pointer-events: none; color: #fff; text-shadow: 0 20px 80px rgba(0,0,0,.45); font-family: var(--font-display); font-weight: 800; font-size: clamp(150px, 29vw, 440px); line-height: 1; letter-spacing: -0.07em; overflow: hidden; padding-bottom: .05em; }
   .hero-title span { display: inline-block; animation: rise 1.2s cubic-bezier(.2,.8,.1,1) both; }
+  .hero-title span:nth-child(4) { color: var(--accent); }
+  .hero .muted { color: rgba(255,255,255,.72); }
+  .hero .badge { color: #fff; }
+  .hero-proj { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 118px; z-index: 6; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .hero-proj a { display: flex; flex-direction: column; gap: 10px; color: rgba(255,255,255,.55); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .3s; }
+  .hero-proj a.on, .hero-proj a:hover { color: #fff; }
+  .hero-proj i { display: block; height: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .hero-proj b { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .hero-proj a.on b { animation: bar var(--hs-dur, 6s) linear both; }
+  .hero-proj em { display: block; font-style: normal; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+  @keyframes bar { to { transform: scaleX(1); } }
+  @media (max-width: 760px) { .hero-proj { grid-template-columns: repeat(6, 1fr); gap: 6px; bottom: 104px; } .hero-proj span { display: none; } }
   @media (max-width: 700px) { .hero-title { font-size: 29vw; white-space: nowrap; } }
   .hero-id { position: absolute; left: var(--gutter); top: 110px; z-index: 6; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
   .badge { position: absolute; right: clamp(110px, 11vw, 210px); top: 110px; z-index: 6; width: 132px; height: 132px; animation: spin 14s linear infinite; }
@@ -234,9 +247,7 @@ const brand = 'dak.graphiste'.split('');
   .rot { display: flex; flex-direction: column; animation: words 8s cubic-bezier(.7,0,.2,1) 3s infinite; }
   .rot span { height: 1.15em; }
   @keyframes words { 0%,18% { transform: translateY(0); } 25%,43% { transform: translateY(-1.15em); } 50%,68% { transform: translateY(-2.3em); } 75%,93% { transform: translateY(-3.45em); } 100% { transform: translateY(-4.6em); } }
-  .spot { position: absolute; inset: 0; z-index: 5; background: var(--accent); color: #0A0A0A; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; clip-path: circle(0px at 50% 50%); }
-  .spot span { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 11vw, 170px); line-height: .9; letter-spacing: -0.06em; }
-  @media (max-width: 700px) { .badge { display: none; } .fan { transform: translate(80px, -30px) rotateZ(-26deg) rotateX(14deg) rotateY(-22deg) scale(.42); } }
+  @media (max-width: 700px) { .badge { display: none; } }
 
   /* manifeste */
   .manifesto { background: var(--fg); color: var(--bg); padding: 140px 0 130px; }
@@ -326,24 +337,29 @@ const brand = 'dak.graphiste'.split('');
 <script>
   import { gsap, ScrollTrigger, reduced, finePointer } from '../scripts/core';
 
-  /* hero : éventail + projecteur orange */
+  /* hero : diaporama plein écran, parallaxe douce à la souris et au défilement */
   const hero = document.querySelector<HTMLElement>('[data-hero]')!;
-  const fan = hero.querySelector<HTMLElement>('[data-fan]')!;
-  const spot = hero.querySelector<HTMLElement>('[data-spot]')!;
-  if (finePointer && !reduced) {
-    const sp = { x: 0, y: 0, r: 0 }, tg = { x: 0, y: 0, r: 0 };
-    hero.addEventListener('mousemove', (e) => {
-      const r = hero.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * 2 - 1, my = (e.clientY - r.top) / r.height * 2 - 1;
-      fan.style.transform = `translateX(140px) rotateZ(-26deg) rotateX(${14 - my * 14}deg) rotateY(${-22 + mx * 26}deg)`;
-      tg.x = e.clientX - r.left; tg.y = e.clientY - r.top; tg.r = 150;
-    });
-    hero.addEventListener('mouseleave', () => { tg.r = 0; fan.style.transform = ''; });
-    // le projecteur ne s'anime que quand la souris est sur le hero (ou qu'il se referme)
-    gsap.ticker.add(() => {
-      if (tg.r === 0 && sp.r < 0.5) { if (sp.r) { sp.r = 0; spot.style.clipPath = 'circle(0px at 50% 50%)'; } return; }
-      sp.x += (tg.x - sp.x) * 0.18; sp.y += (tg.y - sp.y) * 0.18; sp.r += (tg.r - sp.r) * 0.15;
-      spot.style.clipPath = `circle(${sp.r.toFixed(1)}px at ${sp.x.toFixed(1)}px ${sp.y.toFixed(1)}px)`;
-    });
+  const slides = [...hero.querySelectorAll<HTMLElement>('[data-hs]')];
+  const links = [...hero.querySelectorAll<HTMLElement>('[data-hs-link]')];
+  const DUR = 6000;
+  hero.style.setProperty('--hs-dur', `${DUR / 1000}s`);
+  let cur = 0, timer = 0;
+  const go = (k: number) => {
+    cur = (k + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('on', i === cur));
+    links.forEach((l, i) => { l.classList.remove('on'); if (i === cur) { void l.offsetWidth; l.classList.add('on'); } });
+    clearTimeout(timer); if (!reduced) timer = window.setTimeout(() => go(cur + 1), DUR);
+  };
+  links.forEach((l, i) => l.addEventListener('mouseenter', () => { if (finePointer) go(i); }));
+  go(0);
+  const bg = hero.querySelector<HTMLElement>('[data-hero-bg]')!;
+  if (finePointer && !reduced) hero.addEventListener('mousemove', (e) => {
+    const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(bg, { x: -x * 30, y: -y * 20, duration: 1.4, ease: 'power3.out' });
+  });
+  if (!reduced) {
+    gsap.to(hero.querySelector('.hero-title'), { yPercent: -35, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(bg, { scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
   }
 
   /* bande des projets récents : glisse avec la souris */
