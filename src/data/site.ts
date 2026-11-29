@@ -188,6 +188,10 @@ const PORTFOLIO: Project[] = [
   make({ slug: 'danone', title: 'Danone — Réseaux sociaux', client: 'Danone', category: 'Réseaux sociaux', categoryLabel: 'Visuels réseaux sociaux', deliverables: 'Publications Instagram et Facebook', image: 'danone', shots: 1,
     brief: "Des publications pour les yaourts à boire Danone : donner envie de les consommer et de les cuisiner au quotidien.",
     concept: "Un produit toujours bien visible, des recettes faciles (smoothie, grotto fruité, gâteau au yaourt) et une titraille bleue et blanche aux couleurs de la marque." }),
+  make({ slug: 'arsenal-man-city', title: 'Arsenal vs Manchester City — Matchday', client: 'Création personnelle', category: 'Affiches', categoryLabel: 'Affiche de match', deliverables: 'Affiche Matchday en deux versions (claire et violette)', image: 'ars-city', year: '2026', role: 'Direction artistique, photomontage & retouche',
+    brief: "Une affiche Matchday pour le choc de Premier League Arsenal – Manchester City à l'Emirates Stadium, publiée sur les réseaux de Dak.graphiste.",
+    concept: "Chaque club arrive avec son symbole : le canon des Gunners, qui tire des boulets de feu, face au navire de Manchester. Quatre joueurs mis en scène sous un ciel en feu au-dessus de l'Emirates, deux variantes de couleur : crème éditoriale et violet Premier League.",
+    challenge: "Réunir quatre portraits shootés séparément, un canon, un navire et un stade dans une seule scène crédible : même lumière, même ambiance, et une hiérarchie qui laisse lire le match, le lieu et l'heure." }),
   make({ slug: 'posters-football', title: 'Posters — Football & sport', client: 'Création personnelle', category: 'Affiches', categoryLabel: 'Affiches sport', deliverables: 'Posters de joueurs et affiches de match', image: 'posters-football', shots: 1, role: 'Direction artistique, photomontage & illustration',
     brief: "Une série de posters publiée sur les réseaux de Dak.graphiste autour des grands clubs et des stars : Real Madrid, PSG, Barcelone, Chelsea, Manchester City, la finale de Ligue des champions PSG–Arsenal, et même la NBA avec Oklahoma City.",
     concept: "Chaque affiche raconte une scène : Mbappé en super-héros sous la pluie de Madrid, en chevalier devant l'Allianz Arena, le Death Note avant Real–Benfica. Une typographie de match sobre laisse toute la place à l'image.",
@@ -367,6 +371,15 @@ const STAGE: Record<string, Partial<Project>> = {
   'delices-africains': { theme: { p1: '#E2231A', p2: '#FFF6D6' } },
   'fete-independance': { theme: { p1: '#F26B1D', p2: '#E8F6EC' }, posts: posts('faith', 6) },
   'retouche-avant-apres': { theme: { p1: '#6B5FB5', p2: '#F1EEFA' }, compare: { before: img('retouche-ba-avant'), after: img('retouche-ba-apres') } },
+  'arsenal-man-city': { theme: { p1: '#4A1569', p2: '#FDEBE4' },
+    slides: [
+      { src: img('ars-city-p02'), caption: "Version violette, aux couleurs de la Premier League" },
+      { src: img('ars-city-p01'), caption: "Version crème, plus éditoriale" },
+      { src: img('ars-city-src-stade'), caption: "Ingrédient : le ciel en feu au-dessus de l'Emirates" },
+      { src: img('ars-city-src-canon'), caption: "Ingrédient : le canon des Gunners" },
+      { src: img('ars-city-src-joueur'), caption: "Ingrédient : un des portraits shootés séparément" },
+    ],
+  },
   'posters-football': { theme: { p1: '#1D3FD1', p2: '#EEF2FF' }, posts: posts('posters-football', 16) },
   'fantastik-creol': { theme: { p1: '#7A1FB8', p2: '#FCEBFF' }, posts: posts('fantastik-creol', 3) },
   danone: { theme: { p1: '#0B3D91', p2: '#EAF2FB' }, posts: posts('danone', 4) },
@@ -410,6 +423,7 @@ const SECRET: Record<string, [string, string][]> = {
   "delices-africains": [["Offre", "Tous les plats à 12,50 €"], ["Bonus", "Un jus de bissap offert"]],
   "fete-independance": [["Mot clé", "Faith : garder la foi"], ["Symbole", "Le boulet brisé"]],
   "retouche-avant-apres": [["Signé", "Dak Studio School"]],
+  "arsenal-man-city": [["Stade", "Emirates Stadium, 16 h 30"], ["Symboles", "Le canon contre le navire"], ["Hashtag", "#ARSMANCITY"]],
   "posters-football": [["Clubs", "Real Madrid, Manchester City, Chelsea"], ["Références", "Spider-Man, Death Note, chevaliers"]],
   "fantastik-creol": [["Lieu", "Folies Bergère, Paris"], ["Date", "15 mai 2026, 18 h"]],
 };
@@ -417,7 +431,7 @@ const SECRET: Record<string, [string, string][]> = {
 // Ordre d'affichage : grandes marques et projets d'agence d'abord
 const ORDER = ['budweiser', 'totalenergies-rentree', 'la-vache-qui-rit', 'yango', 'fanmilk', 'totalenergies-pakinou', 'mitsubishi-destinator', 'bonnet-rouge',
   'air-elegance-can', 'totalenergies-quartz', 'bavaria-smalt', 'superclean', 'bonnet-rouge-fetes', 'chapn', 'krokup', 'orika', 'lumora', 'pakinou', 'pakinou-campagne',
-  'danone', 'trajolou', 'abodjama', 'bronze', 'sante-afrique', 'couvertures-de-livres', 'posters-coupe-du-monde-2026', 'posters-can-2025', 'posters-football', 'fantastik-creol', 'fete-independance', 'delices-africains', 'retouche-avant-apres'];
+  'danone', 'trajolou', 'abodjama', 'bronze', 'sante-afrique', 'couvertures-de-livres', 'posters-coupe-du-monde-2026', 'posters-can-2025', 'arsenal-man-city', 'posters-football', 'fantastik-creol', 'fete-independance', 'delices-africains', 'retouche-avant-apres'];
 const rank = (s: string) => { const i = ORDER.indexOf(s); return i < 0 ? 999 : i; };
 export const PROJECTS: Project[] = [...PORTFOLIO, ...BEHANCE].map((p) => ({ ...p, ...STAGE[p.slug], secret: SECRET[p.slug] })).sort((a, b) => rank(a.slug) - rank(b.slug));
 export const isAgency = (p: Project) => /agence/i.test(p.role);
