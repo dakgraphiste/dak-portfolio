@@ -1,0 +1,131 @@
+---
+// Étude de cas « récit » : rendu section par section d'un fichier src/content/projects/<slug>.json
+// (layouts : full-bleed, grid-2/3/4, formats-row, palette, faits, liste, vidéo).
+import { img } from '../../data/site';
+type Img = { src: string; alt: string; width: number; height: number; caption?: string; ai_generated?: boolean };
+type Section = { id: string; eyebrow?: string; title: string; text?: string; layout?: string; facts?: [string, string][]; list?: string[]; images?: Img[];
+  palette?: { name: string; hex: string }[]; video?: { src: string; poster: string; width: number; height: number } };
+interface Props { data: { slug: string; sections: Section[]; credits?: Record<string, string>; notes?: { ai_images?: string } }; prefix: string; video?: { src: string; poster: string } }
+const { data, prefix, video } = Astro.props;
+// images-src/<prefix>-<fichier>.jpg → /images/projets/<prefix>-<fichier>.webp (chaîne d'optimisation du site)
+const src = (p: string) => img(`${prefix}-${p.split('/').pop()!.replace(/\.jpg$/i, '')}`);
+const sm = (u: string) => u.replace(/\.webp(\?.*)?$/, '-480.webp$1');
+const sizes = (layout?: string) => layout === 'full-bleed' ? '100vw' : layout?.startsWith('grid-') ? `(max-width: 860px) 100vw, ${Math.round(100 / Number(layout.split('-')[1]))}vw` : '(max-width: 860px) 100vw, 60vw';
+const credLabels: Record<string, string> = { da_design: 'DA & design', organisation: 'Organisation', partenaires: 'Partenaires', photographie: 'Photographie' };
+const hasAi = data.sections.some((s) => s.images?.some((i) => i.ai_generated));
+---
+<div class="story">
+  {data.sections.map((s, k) => (
+    <section class:list={['st-sec', s.layout && `st-${s.layout}`]} id={s.id}>
+      <header class="wrap st-head">
+        <span class="st-num">{String(k + 1).padStart(2, '0')}</span>
+        <div>
+          {s.eyebrow && <span class="eyebrow">{s.eyebrow}</span>}
+          <h2 data-reveal>{s.title}</h2>
+          {s.text && <p class="st-text" data-reveal=".1">{s.text}</p>}
+        </div>
+      </header>
+
+      {s.facts && (
+        <div class="wrap st-facts-wrap">
+          <dl class="st-facts">{s.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+          {s.images?.[0] && <figure class="st-fig st-poster"><img src={src(s.images[0].src)} srcset={`${sm(src(s.images[0].src))} 480w, ${src(s.images[0].src)} 1600w`} sizes="(max-width: 860px) 100vw, 40vw" alt={s.images[0].alt} width={s.images[0].width} height={s.images[0].height} loading="lazy" /></figure>}
+        </div>
+      )}
+
+      {s.list && (
+        <div class="wrap st-list-wrap">
+          <ol class="st-list">{s.list.map((l) => <li data-reveal>{l}</li>)}</ol>
+          {s.images?.[0] && <figure class="st-fig"><img src={src(s.images[0].src)} srcset={`${sm(src(s.images[0].src))} 480w, ${src(s.images[0].src)} 1600w`} sizes="(max-width: 860px) 100vw, 45vw" alt={s.images[0].alt} width={s.images[0].width} height={s.images[0].height} loading="lazy" /></figure>}
+        </div>
+      )}
+
+      {s.palette && (
+        <div class="wrap st-pal">{s.palette.map((c) => <div class="st-sw" data-reveal><span style={`background:${c.hex}`}></span><b>{c.name}</b><code>{c.hex}</code></div>)}</div>
+      )}
+
+      {s.video && video && (
+        <div class="wrap st-video"><video src={video.src} poster={video.poster} width={s.video.width} height={s.video.height} autoplay muted loop playsinline preload="metadata" aria-label={s.title}></video></div>
+      )}
+
+      {s.images && !s.facts && !s.list && (
+        s.layout === 'formats-row' ? (
+          <div class="wrap st-formats">
+            <div class="st-row">{s.images.filter((i) => i.height >= i.width).map((i) => (
+              <figure class="st-fig" style={`flex:${(i.width / i.height).toFixed(3)} 1 0`}><img src={src(i.src)} srcset={`${sm(src(i.src))} 480w, ${src(i.src)} 1600w`} sizes="25vw" alt={i.alt} width={i.width} height={i.height} loading="lazy" /><figcaption>{i.alt}</figcaption></figure>
+            ))}</div>
+            {s.images.filter((i) => i.width > i.height).map((i) => (
+              <figure class="st-fig"><img src={src(i.src)} srcset={`${sm(src(i.src))} 480w, ${src(i.src)} 1600w`} sizes="100vw" alt={i.alt} width={i.width} height={i.height} loading="lazy" /><figcaption>{i.alt}</figcaption></figure>
+            ))}
+          </div>
+        ) : (
+          <div class:list={[s.layout === 'full-bleed' ? 'st-bleed' : 'wrap', s.layout?.startsWith('grid-') ? `st-grid g${s.layout.split('-')[1]}` : s.layout !== 'full-bleed' && 'st-single']}>
+            {s.images.map((i) => (
+              <figure class="st-fig" data-reveal>
+                <img src={src(i.src)} srcset={`${sm(src(i.src))} 480w, ${src(i.src)} 1600w`} sizes={sizes(s.layout)} alt={i.alt} width={i.width} height={i.height} loading="lazy" />
+                {i.ai_generated && <span class="st-ia" title="Mise en situation générée par IA">IA</span>}
+                {i.caption && <figcaption>{i.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )
+      )}
+    </section>
+  ))}
+
+  {data.credits && (
+    <section class="wrap st-credits">
+      <h2>Crédits</h2>
+      <dl>{Object.entries(data.credits).map(([k, v]) => <div><dt>{credLabels[k] || k}</dt><dd>{v}</dd></div>)}</dl>
+      {hasAi && data.notes?.ai_images && <p class="st-ai">{data.notes.ai_images.replace('marquées ai_generated', 'marquées « IA »')}</p>}
+    </section>
+  )}
+</div>
+
+<style is:global>
+  .story { padding-bottom: 40px; }
+  .st-sec { padding: 110px 0 0; }
+  .st-head { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 24px; margin-bottom: 44px; }
+  .st-num { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--p1, var(--accent)); padding-top: 8px; }
+  .st-head h2 { margin: 10px 0 0; font-family: var(--font-display); font-size: clamp(34px, 4.6vw, 72px); line-height: 1; letter-spacing: -0.04em; max-width: 1000px; }
+  .st-text { margin: 22px 0 0; max-width: 720px; font-size: 19px; line-height: 1.65; color: var(--muted); }
+  @media (max-width: 700px) { .st-head { grid-template-columns: 1fr; gap: 6px; } }
+  .st-fig { margin: 0; position: relative; }
+  .st-fig img { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--card); }
+  .st-fig figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .st-single { display: flex; justify-content: center; }
+  .st-single .st-fig { width: min(100%, 760px); }
+  .st-grid { display: grid; gap: 20px; align-items: start; }
+  .st-grid.g2 { grid-template-columns: repeat(2, 1fr); } .st-grid.g3 { grid-template-columns: repeat(3, 1fr); } .st-grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .st-grid.g2, .st-grid.g3, .st-grid.g4 { grid-template-columns: 1fr; } }
+  .st-bleed { display: flex; flex-direction: column; gap: 14px; }
+  .st-bleed .st-fig img { border-radius: 0; }
+  .st-bleed .st-fig figcaption { position: absolute; left: var(--gutter); bottom: 22px; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(10,10,10,.72); color: #fff; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .st-facts-wrap, .st-list-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  @media (max-width: 860px) { .st-facts-wrap, .st-list-wrap { grid-template-columns: 1fr; } }
+  .st-facts { margin: 0; border-top: 1px solid var(--line); }
+  .st-facts div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .st-facts dt { color: var(--muted); font-weight: 600; } .st-facts dd { margin: 0; font-weight: 600; font-size: 18px; }
+  .st-poster { max-width: 480px; justify-self: center; }
+  .st-list { margin: 0; padding: 0; list-style: none; counter-reset: l; display: flex; flex-direction: column; gap: 14px; }
+  .st-list li { counter-increment: l; display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 20px; font-weight: 600; }
+  .st-list li::before { content: counter(l); flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--p1, var(--accent)); color: #fff; font-family: var(--font-display); font-weight: 800; }
+  .st-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
+  .st-sw { display: flex; flex-direction: column; gap: 6px; }
+  .st-sw span { display: block; aspect-ratio: 1; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .st-sw b { margin-top: 8px; font-size: 17px; } .st-sw code { color: var(--muted); font-size: 15px; }
+  .st-formats { display: flex; flex-direction: column; gap: 20px; }
+  .st-row { display: flex; gap: 16px; align-items: flex-end; }
+  .st-row .st-fig figcaption { font-size: 13px; }
+  @media (max-width: 860px) { .st-row { flex-wrap: wrap; } .st-row .st-fig { flex: 1 1 40% !important; } }
+  .st-video { display: flex; justify-content: center; }
+  .st-video video { width: min(420px, 100%); height: auto; border-radius: 24px; background: #000; box-shadow: 0 40px 80px -40px rgba(0,0,0,.6); }
+  .st-credits { padding-top: 110px; }
+  .st-credits h2 { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 52px); margin: 0 0 26px; letter-spacing: -0.03em; }
+  .st-credits dl { margin: 0; border-top: 1px solid var(--line); }
+  .st-credits dl div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .st-credits dt { color: var(--muted); font-weight: 600; } .st-credits dd { margin: 0; font-weight: 600; }
+  .st-ia { position: absolute; right: 14px; top: 14px; padding: 4px 9px; border-radius: 999px; background: rgba(10,10,10,.6); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+  .st-bleed .st-ia { right: var(--gutter); top: 18px; }
+  .st-ai { margin: 26px 0 0; font-size: 13px; color: var(--muted); max-width: 760px; line-height: 1.5; }
+</style>

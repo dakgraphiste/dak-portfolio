@@ -64,6 +64,8 @@ export type Project = {
   brand?: { logo: string; symbol?: string; palette: { name: string; hex: string }[]; values: string[] }; // identités visuelles
   posts?: string[]; // publications regroupées (réseaux sociaux, affiches, campagnes)
   video?: { src: string; poster: string; title: string }; // film d'étude de cas (public/videos)
+  story?: string; // étude de cas « récit » : src/content/projects/<slug>.json (préfixe des images)
+  seo?: { title: string; description: string };
   compare?: { before: string; after: string }; // retouche : curseur avant / après
   slides?: { src: string; caption: string }[]; // extraits du dossier Behance (images 16:9 + légende)
   secret?: [string, string][]; // note « Top secret » du dossier : infos propres au projet
@@ -88,6 +90,9 @@ const make = ({ image, gallery, shots = 3, ...p }: In): Project => ({
 /* ---------- Projets du portfolio PDF (textes de Davy) ---------- */
 const PORTFOLIO: Project[] = [
   // Brand & Visual Identity
+  make({ slug: 'dydy-yeman-casino-de-paris', title: 'Dydy Yeman × Casino de Paris', client: 'Thim Production', category: 'Campagnes', categoryLabel: 'Campagne 360 · musique', deliverables: 'Affiches 40×60, 80×120, 80×240 · Réseaux sociaux · Web · Motion', image: 'dydy-01-cover', year: '2026', role: 'Direction artistique & design de la campagne',
+    brief: "Direction artistique de la campagne du concert de Dydy Yeman au Casino de Paris : un key visual où le bonnet de l’artiste passe devant son nom, décliné du post Instagram au billboard.",
+    gallery: [img('dydy-01-cover'), img('dydy-04-key-visual'), img('dydy-09-billboard')] }),
   make({ slug: 'orika', title: 'Orika — Brand identity', client: 'Orika', category: 'Identité', categoryLabel: 'Identité visuelle', deliverables: 'Logo, palette, univers de marque', image: 'orika',
     brief: "Orika conçoit des produits cosmétiques premium, pensés et fabriqués localement, avec l'ambition de s'imposer sur les marchés internationaux. Sa promesse : transformer un geste quotidien, l'application d'une crème, en une expérience sensorielle à part entière.",
     concept: "Une palette douce et charnelle (Magenta Bloom, Dusty Rose, Snow) et un symbole inspiré du geste : une pommade qui glisse délicatement du doigt à la peau, cette courbure du geste.",
@@ -345,6 +350,8 @@ const STAGE: Record<string, Partial<Project>> = {
   'delices-africains': { theme: { p1: '#E2231A', p2: '#FFF6D6' } },
   'fete-independance': { theme: { p1: '#F26B1D', p2: '#E8F6EC' }, posts: posts('faith', 6) },
   'retouche-avant-apres': { theme: { p1: '#6B5FB5', p2: '#F1EEFA' }, compare: { before: img('retouche-ba-avant'), after: img('retouche-ba-apres') } },
+  'dydy-yeman-casino-de-paris': { theme: { p1: '#253944', p2: '#F2DC3F' }, story: 'dydy',
+    seo: { title: 'Dydy Yeman × Casino de Paris — Case study', description: "Direction artistique de la campagne du concert de Dydy Yeman au Casino de Paris : un key visual où le bonnet de l’artiste passe devant son nom, décliné du post Instagram au billboard." } },
   'arsenal-man-city': { theme: { p1: '#4A1569', p2: '#FDEBE4' },
     compare: { before: img('ars-city-p01'), after: img('ars-city-p02') },
     slides: [
@@ -408,7 +415,7 @@ const SECRET: Record<string, [string, string][]> = {
 };
 
 // Ordre d'affichage : grandes marques et projets d'agence d'abord
-const ORDER = ['budweiser', 'totalenergies-rentree', 'la-vache-qui-rit', 'yango', 'fanmilk', 'totalenergies-pakinou', 'mitsubishi-destinator', 'bonnet-rouge',
+const ORDER = ['dydy-yeman-casino-de-paris', 'budweiser', 'totalenergies-rentree', 'la-vache-qui-rit', 'yango', 'fanmilk', 'totalenergies-pakinou', 'mitsubishi-destinator', 'bonnet-rouge',
   'air-elegance-can', 'totalenergies-quartz', 'bavaria-smalt', 'superclean', 'bonnet-rouge-fetes', 'chapn', 'orika', 'lumora', 'pakinou', 'pakinou-campagne',
   'danone', 'trajolou', 'abodjama', 'bronze', 'sante-afrique', 'couvertures-de-livres', 'posters-coupe-du-monde-2026', 'posters-can-2025', 'arsenal-man-city', 'posters-football', 'fantastik-creol', 'fete-independance', 'delices-africains', 'retouche-avant-apres'];
 const rank = (s: string) => { const i = ORDER.indexOf(s); return i < 0 ? 999 : i; };

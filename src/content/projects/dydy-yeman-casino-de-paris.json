@@ -1,0 +1,390 @@
+{
+  "title": "Dydy Yeman × Casino de Paris",
+  "slug": "dydy-yeman-casino-de-paris",
+  "subtitle": "Campagne du concert live au Casino de Paris — 9 mai 2027",
+  "client": "Thim Production",
+  "partners": [
+    "CTD Production",
+    "Palmier Event’s"
+  ],
+  "role": "Direction artistique & design de la campagne",
+  "credits": {
+    "da_design": "Davy Kouassi — @Dak.graphiste",
+    "organisation": "Thim Production",
+    "partenaires": "CTD Production · Palmier Event’s",
+    "photographie": "[Nom du photographe]"
+  },
+  "year": 2026,
+  "event_date": "2027-05-09",
+  "tags": [
+    "Direction artistique",
+    "Key visual",
+    "Affiche",
+    "Campagne 360",
+    "Motion",
+    "Musique"
+  ],
+  "summary": "Direction artistique de la campagne du concert de Dydy Yeman au Casino de Paris : un key visual où le bonnet de l’artiste passe devant son nom, décliné du post Instagram au billboard.",
+  "cover": {
+    "src": "images/01-cover.jpg",
+    "alt": "Dydy Yeman en bonnet jaune et lunettes noires, langue tirée, assis dans un fauteuil Chesterfield rouge",
+    "width": 1920,
+    "height": 1079
+  },
+  "sections": [
+    {
+      "id": "projet",
+      "eyebrow": "Le projet",
+      "title": "Une date à Paris, une affiche à imposer.",
+      "facts": [
+        [
+          "Événement",
+          "Dydy Yeman — concert live"
+        ],
+        [
+          "Date & lieu",
+          "9 mai 2027 · Casino de Paris"
+        ],
+        [
+          "Organisation",
+          "Thim Production"
+        ],
+        [
+          "Partenaires",
+          "CTD Production · Palmier Event’s"
+        ],
+        [
+          "Mon rôle",
+          "Direction artistique & design de la campagne"
+        ],
+        [
+          "Livrables",
+          "Affiches 40×60, 80×120, 80×240 · Réseaux sociaux · Web · Motion"
+        ]
+      ],
+      "images": [
+        {
+          "src": "images/02-affiche-80x120.jpg",
+          "alt": "Affiche 80×120 du concert Dydy Yeman au Casino de Paris",
+          "width": 1000,
+          "height": 1500
+        }
+      ]
+    },
+    {
+      "id": "pistes",
+      "eyebrow": "Les pistes explorées",
+      "title": "Quatre directions, une retenue.",
+      "text": "Quatre pistes ont été proposées au client. La piste A a été retenue.",
+      "layout": "grid-4",
+      "images": [
+        {
+          "src": "images/03-piste-a-retenue.jpg",
+          "alt": "Piste A, retenue : fond bleu nuit, bonnet jaune devant le nom, fauteuil rouge",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "src": "images/03-piste-b.jpg",
+          "alt": "Piste B : double portrait sur fond jaune et bleu",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "src": "images/03-piste-c.jpg",
+          "alt": "Piste C : photo cadrée sur fond rouge, badge rond",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "src": "images/03-piste-d.jpg",
+          "alt": "Piste D : fond noir, bonnet rouge, tampon date",
+          "width": 1080,
+          "height": 1350
+        }
+      ]
+    },
+    {
+      "id": "idee",
+      "eyebrow": "L’idée",
+      "title": "Le bonnet passe devant le nom.",
+      "text": "Dydy Yeman ne pose pas, il joue. Plutôt que de poser son nom au-dessus de lui, je l’ai fait entrer dans le titre : le bonnet jaune vient masquer une partie de « YEMAN ». Le nom et l’artiste forment un seul bloc. L’affiche gagne de la profondeur et garde l’attitude espiègle du personnage.",
+      "images": [
+        {
+          "src": "images/04-key-visual.jpg",
+          "alt": "Key visual : le bonnet jaune de Dydy Yeman chevauche les lettres de son nom",
+          "width": 1080,
+          "height": 1350
+        }
+      ]
+    },
+    {
+      "id": "construction",
+      "eyebrow": "Construction",
+      "title": "De la photo au key visual.",
+      "text": "Trois étapes : le détourage de l’artiste et du fauteuil, la recomposition sur un fond studio bleu nuit dégradé, puis la mise en page typographique (le nom derrière le bonnet, puis lieu, date et QR code).",
+      "layout": "grid-3",
+      "images": [
+        {
+          "src": "images/05-construction-1-detourage.jpg",
+          "alt": "Étape 1 : Dydy Yeman détouré sur un fond en damier",
+          "width": 960,
+          "height": 1200
+        },
+        {
+          "src": "images/05-construction-2-fond-studio.jpg",
+          "alt": "Étape 2 : la photo replacée sur un fond studio bleu nuit dégradé",
+          "width": 960,
+          "height": 1200
+        },
+        {
+          "src": "images/04-key-visual.jpg",
+          "alt": "Étape 3 : le key visual final avec le nom, le lieu et la date",
+          "width": 1080,
+          "height": 1350
+        }
+      ]
+    },
+    {
+      "id": "grille",
+      "eyebrow": "La grille",
+      "title": "Un axe central, cinq niveaux.",
+      "list": [
+        "Le nom, coupé par le bonnet",
+        "Le visage, au centre exact",
+        "Le lieu, cartouche au trait",
+        "La date, seul aplat de couleur",
+        "Réservation et QR code"
+      ],
+      "images": [
+        {
+          "src": "images/06-grille.jpg",
+          "alt": "Le key visual avec sa grille : axe central, blocs encadrés et ordre de lecture numéroté de 1 à 5",
+          "width": 960,
+          "height": 1200
+        }
+      ]
+    },
+    {
+      "id": "palette",
+      "eyebrow": "Direction artistique",
+      "title": "Une palette prise dans la photo.",
+      "text": "Les couleurs viennent de la photo (fond, bonnet, fauteuil). Seul le turquoise est ajouté, pour la date. Typographie : une grotesque extra-grasse à l’interlettrage serré pour le nom, une capitale plus géométrique et fine pour le lieu.",
+      "palette": [
+        {
+          "name": "Bleu nuit studio",
+          "hex": "#253944"
+        },
+        {
+          "name": "Turquoise date",
+          "hex": "#00DCB6"
+        },
+        {
+          "name": "Jaune bonnet",
+          "hex": "#F2DC3F"
+        },
+        {
+          "name": "Rouge fauteuil",
+          "hex": "#AD1E3A"
+        },
+        {
+          "name": "Blanc titre",
+          "hex": "#F4F5F2"
+        }
+      ]
+    },
+    {
+      "id": "systeme",
+      "eyebrow": "Le système",
+      "title": "Une grille, tous les formats.",
+      "text": "Le même ordre de lecture tient du kakémono très vertical à la bannière web : nom, artiste, lieu, date, réservation.",
+      "layout": "formats-row",
+      "images": [
+        {
+          "src": "images/07-format-80x240.jpg",
+          "alt": "Kakémono 80×240",
+          "width": 667,
+          "height": 2000
+        },
+        {
+          "src": "images/02-affiche-80x120.jpg",
+          "alt": "Affiche 80×120",
+          "width": 1000,
+          "height": 1500
+        },
+        {
+          "src": "images/07-format-40x60.jpg",
+          "alt": "Affiche 40×60",
+          "width": 1000,
+          "height": 1500
+        },
+        {
+          "src": "images/04-key-visual.jpg",
+          "alt": "Post 1080×1350",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "src": "images/07-format-story.jpg",
+          "alt": "Story 1080×1920",
+          "width": 1080,
+          "height": 1921
+        },
+        {
+          "src": "images/07-format-banniere-web.jpg",
+          "alt": "Bannière web 1920×600",
+          "width": 1920,
+          "height": 600
+        }
+      ]
+    },
+    {
+      "id": "partenaires",
+      "eyebrow": "Version promoteur",
+      "title": "Ajouter les partenaires sans casser l’affiche.",
+      "text": "Les logos de Thim Production, CTD Production et Palmier Event’s, les tarifs et les contacts entrent dans les marges. Le bloc central (nom, lieu, date) ne bouge pas. Les prix reprennent le jaune du bonnet et le rouge du fauteuil.",
+      "images": [
+        {
+          "src": "images/08-version-partenaires.jpg",
+          "alt": "Version partenaires avec logos Thim Production, CTD Production et Palmier Event’s et tarifs",
+          "width": 1080,
+          "height": 1350
+        }
+      ]
+    },
+    {
+      "id": "mises-en-situation",
+      "eyebrow": "La campagne sur le terrain",
+      "title": "Mises en situation.",
+      "layout": "full-bleed",
+      "images": [
+        {
+          "src": "images/09-billboard.jpg",
+          "alt": "Bâche géante sur une façade haussmannienne au-dessus d’un boulevard parisien au crépuscule",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true,
+          "caption": "Grand format · Au-dessus des boulevards."
+        },
+        {
+          "src": "images/10-abribus.jpg",
+          "alt": "Abribus sur un boulevard parisien sous la pluie, le panneau affiche le visuel du concert",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true,
+          "caption": "Mobilier urbain · Sur les boulevards, à la nuit tombée."
+        },
+        {
+          "src": "images/11-affichage-urbain.jpg",
+          "alt": "Un passant regarde un mur d’affiches du concert collées en série",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true,
+          "caption": "Affichage urbain · En série, l’affiche prend la rue."
+        },
+        {
+          "src": "images/12-print-flyers.jpg",
+          "alt": "Affiche 40×60 et flyers partenaires posés sur une table",
+          "width": 2000,
+          "height": 1125,
+          "caption": "Print · Affiche 40×60 et flyers."
+        },
+        {
+          "src": "images/13-instagram.jpg",
+          "alt": "Deux smartphones affichant le post Instagram et la story du concert",
+          "width": 2000,
+          "height": 1125,
+          "caption": "Instagram · Post et story."
+        },
+        {
+          "src": "images/14-site-web.jpg",
+          "alt": "Ordinateur portable affichant la bannière du concert en tête de site",
+          "width": 2000,
+          "height": 1125,
+          "caption": "Web · Bannière 1920×600."
+        }
+      ]
+    },
+    {
+      "id": "motion",
+      "eyebrow": "Motion · teaser 9:16",
+      "title": "Le key visual prend vie.",
+      "text": "Neuf secondes pour les stories et les écrans vidéo : le nom monte derrière le bonnet, le cartouche se trace, la date tombe, le QR code arrive en dernier.",
+      "video": {
+        "src": "video/teaser-9x16.mp4",
+        "poster": "video/teaser-poster.jpg",
+        "width": 1080,
+        "height": 1920,
+        "autoplay": true,
+        "muted": true,
+        "loop": true,
+        "playsinline": true
+      }
+    },
+    {
+      "id": "soir-du-concert",
+      "eyebrow": "Le soir du concert",
+      "title": "Devant la salle, dans le hall, sur scène.",
+      "layout": "full-bleed",
+      "images": [
+        {
+          "src": "images/15-oriflammes.jpg",
+          "alt": "Trois oriflammes Dydy Yeman devant l’entrée illuminée du Casino de Paris, de nuit",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true,
+          "caption": "Oriflammes · Le soir du concert."
+        },
+        {
+          "src": "images/16-roll-up.jpg",
+          "alt": "Deux roll-ups Dydy Yeman dans le hall à rideaux rouges de la salle",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true,
+          "caption": "Roll-up 80×240 · Dans le hall de la salle."
+        }
+      ]
+    },
+    {
+      "id": "merch",
+      "eyebrow": "Merch · t-shirts",
+      "title": "Les fans portent l’affiche.",
+      "layout": "grid-2",
+      "text": "Le key visual passe tel quel sur le coton : le nom, la pose et le fauteuil rouge, en noir comme en blanc.",
+      "images": [
+        {
+          "src": "images/17-merch-tshirt-noir.jpg",
+          "alt": "Jeune homme portant un t-shirt noir imprimé DYDY YEMAN devant la salle, de nuit",
+          "width": 1120,
+          "height": 1391,
+          "ai_generated": true
+        },
+        {
+          "src": "images/17-merch-tshirt-blanc.jpg",
+          "alt": "Jeune femme souriante en t-shirt blanc imprimé DYDY YEMAN dans la file d’attente",
+          "width": 1120,
+          "height": 1391,
+          "ai_generated": true
+        }
+      ]
+    },
+    {
+      "id": "ecran",
+      "eyebrow": "Écran de scène · le soir J",
+      "title": "Le visuel devient le décor du concert.",
+      "layout": "full-bleed",
+      "images": [
+        {
+          "src": "images/18-ecran-de-scene.jpg",
+          "alt": "Public de dos, bras levés et téléphones, devant l’écran géant de la scène qui affiche le visuel du concert",
+          "width": 1920,
+          "height": 1080,
+          "ai_generated": true
+        }
+      ]
+    }
+  ],
+  "notes": {
+    "ai_images": "Les images marquées ai_generated sont des mises en situation générées par IA (Magnific) à partir du visuel ; les petits textes peuvent différer de l’original."
+  }
+}
