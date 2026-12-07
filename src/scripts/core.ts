@@ -40,10 +40,14 @@ const header = document.querySelector<HTMLElement>('.site-header');
 let lastY = 0;
 const onScroll = () => {
   const y = window.scrollY;
-  if (header) header.classList.toggle('is-hidden', y > 200 && y > lastY && !document.body.classList.contains('menu-open'));
+  if (header) {
+    header.classList.toggle('is-hidden', y > 200 && y > lastY && !document.body.classList.contains('menu-open'));
+    header.classList.toggle('is-solid', y > (header.classList.contains('on-hero') ? window.innerHeight - 80 : 20));
+  }
   lastY = y;
 };
 window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 
 /* ---------- menu mobile ---------- */
 const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu]');
@@ -254,6 +258,34 @@ if (rail && prev && next) {
   rail.addEventListener('scroll', sync, { passive: true });
   window.addEventListener('resize', sync);
   sync();
+}
+
+/* ---------- accueil : diaporama plein écran ---------- */
+{
+  const hx = document.querySelector<HTMLElement>('[data-hx]');
+  const imgs = hx ? [...hx.querySelectorAll<HTMLImageElement>('[data-hx-slide]')] : [];
+  if (hx && imgs.length > 1) {
+    const n = hx.querySelector('[data-hx-n]'), name = hx.querySelector('[data-hx-name]'), link = hx.querySelector<HTMLAnchorElement>('[data-hx-link]');
+    let k = 0;
+    const show = (i: number) => {
+      imgs[k].classList.remove('on'); k = i; imgs[k].classList.add('on');
+      if (n) n.textContent = String(k + 1).padStart(2, '0');
+      if (name) name.textContent = imgs[k].dataset.name || '';
+      if (link && imgs[k].dataset.href) link.href = imgs[k].dataset.href!;
+    };
+    if (!reduced) setInterval(() => { if (!document.hidden) show((k + 1) % imgs.length); }, 5200);
+  }
+}
+
+/* ---------- accueil : les cartes de la sélection s'empilent (la précédente recule) ---------- */
+if (!reduced && window.matchMedia('(min-width: 1001px)').matches) {
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-scard]')];
+  cards.forEach((c, i) => {
+    const next = cards[i + 1];
+    if (!next) return;
+    gsap.to(c.querySelector('.scard-media'), { scale: 0.9, opacity: 0.35, ease: 'none',
+      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 120px', scrub: true } });
+  });
 }
 
 export { gsap, ScrollTrigger, lenis, reduced, finePointer };
