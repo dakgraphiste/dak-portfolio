@@ -288,4 +288,61 @@ if (!reduced && window.matchMedia('(min-width: 1001px)').matches) {
   });
 }
 
+/* ---------- accueil dynamique : parallaxe, bandes, défilement horizontal ---------- */
+if (!reduced) {
+  // profondeur : chaque élément [data-speed] glisse à sa propre vitesse
+  gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
+    const k = Number(el.dataset.speed || 0.3);
+    const sec = el.closest('section') || el;
+    const top = sec.getBoundingClientRect().top + window.scrollY < 10;
+    gsap.fromTo(el, { y: top ? 0 : k * 140 }, { y: -k * (top ? 420 : 140), ease: 'none',
+      scrollTrigger: { trigger: sec, start: top ? 'top top' : 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  // mot géant qui dérive à l'horizontale
+  gsap.utils.toArray<HTMLElement>('[data-drift]').forEach((el) => {
+    gsap.fromTo(el, { xPercent: 0 }, { xPercent: Number(el.dataset.drift || -15), ease: 'none',
+      scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  // cartes inclinées qui se redressent en entrant
+  gsap.utils.toArray<HTMLElement>('[data-straighten]').forEach((el) => {
+    const r = parseFloat(getComputedStyle(el).getPropertyValue('--r')) || -3;
+    gsap.fromTo(el, { rotate: r * 2, y: 60 }, { rotate: 0, y: 0, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: true } });
+  });
+}
+// bandes obliques : défilement continu, accéléré par la vitesse du scroll
+{
+  const tracks = [...document.querySelectorAll<HTMLElement>('[data-band]')];
+  if (tracks.length) {
+    let boost = 0;
+    ScrollTrigger.create({ onUpdate: (self) => { boost = Math.min(Math.abs(self.getVelocity()) / 120, 14) * (self.direction || 1); } });
+    const pos = tracks.map(() => 0);
+    gsap.ticker.add(() => {
+      tracks.forEach((t, i) => {
+        const dir = Number(t.dataset.band || -1), w = t.scrollWidth / 3;
+        pos[i] += dir * (reduced ? 0 : 0.7 + boost * 0.6);
+        if (pos[i] <= -w) pos[i] += w; if (pos[i] > 0) pos[i] -= w;
+        t.style.transform = `translate3d(${pos[i]}px,0,0)`;
+      });
+      boost *= 0.92;
+    });
+  }
+}
+// projets : la bande défile à l'horizontale pendant que la section reste épinglée (ordinateur)
+{
+  const sec = document.querySelector<HTMLElement>('[data-hs]');
+  const track = sec?.querySelector<HTMLElement>('[data-hs-track]');
+  if (sec && track && !reduced && window.matchMedia('(min-width: 861px)').matches) {
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const bar = sec.querySelector<HTMLElement>('[data-hs-bar]');
+    const tween = gsap.to(track, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: sec.querySelector('.hs-pin'), scrub: 0.8, invalidateOnRefresh: true,
+        onUpdate: (self) => { if (bar) bar.style.transform = `scaleX(${self.progress})`; } } });
+    sec.querySelectorAll<HTMLElement>('[data-hs-img]').forEach((im) => {
+      gsap.fromTo(im, { xPercent: -14 }, { xPercent: 0, ease: 'none',
+        scrollTrigger: { trigger: im.closest('.panel'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+    });
+  }
+}
+
 export { gsap, ScrollTrigger, lenis, reduced, finePointer };

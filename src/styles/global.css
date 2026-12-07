@@ -200,7 +200,7 @@ main { overflow-x: clip; }
 .dec-sep { opacity: .35; }
 .dec-bar.hide { opacity: 0; transform: translate(-50%, 20px); pointer-events: none; }
 @media (max-width: 760px) { .dec-bar .dec-sep:last-of-type, .dec-bar a { display: none; } }
-.menu-open .dec-bar, body:has(.pp-hero) .dec-bar, body:has(.hx) .dec-bar { display: none; }
+.menu-open .dec-bar, body:has(.pp-hero) .dec-bar, body:has(.hx) .dec-bar, body:has(.op) .dec-bar { display: none; }
 .dec-toggle { position: fixed; right: 22px; bottom: 74px; z-index: 46; width: 36px; height: 36px; border-radius: var(--radius); border: 0; background: var(--bg-2); color: var(--fg); font-size: 15px; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
 .dec-toggle[aria-pressed="false"] { opacity: .5; }
 .menu-open .dec-toggle { display: none; }
