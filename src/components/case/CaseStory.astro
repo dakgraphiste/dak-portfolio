@@ -84,14 +84,14 @@ const hasAi = data.sections.some((s) => s.images?.some((i) => i.ai_generated));
 
 <style is:global>
   .story { padding-bottom: 40px; }
-  .st-sec { padding: 110px 0 0; }
-  .st-head { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 24px; margin-bottom: 44px; }
-  .st-num { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--p1, var(--accent)); padding-top: 8px; }
-  .st-head h2 { margin: 10px 0 0; font-family: var(--font-display); font-size: clamp(34px, 4.6vw, 72px); line-height: 1; letter-spacing: -0.04em; max-width: 1000px; }
-  .st-text { margin: 22px 0 0; max-width: 720px; font-size: 19px; line-height: 1.65; color: var(--muted); }
-  @media (max-width: 700px) { .st-head { grid-template-columns: 1fr; gap: 6px; } }
-  .st-fig { margin: 0; position: relative; }
-  .st-fig img { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--card); }
+  .st-sec { padding: 120px 0 0; }
+  .st-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 48px; }
+  .st-head .eyebrow { font-size: 15px; }
+  .st-num { display: none; }
+  .st-head h2 { margin: 8px 0 0; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.06; letter-spacing: -0.035em; max-width: 900px; }
+  .st-text { margin: 16px auto 0; max-width: 680px; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.45; color: var(--muted); }
+    .st-fig { margin: 0; position: relative; }
+  .st-fig img { display: block; width: 100%; height: auto; border-radius: 22px; background: var(--card); }
   .st-fig figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
   .st-single { display: flex; justify-content: center; }
   .st-single .st-fig { width: min(100%, 760px); }
@@ -99,8 +99,8 @@ const hasAi = data.sections.some((s) => s.images?.some((i) => i.ai_generated));
   .st-grid.g2 { grid-template-columns: repeat(2, 1fr); } .st-grid.g3 { grid-template-columns: repeat(3, 1fr); } .st-grid.g4 { grid-template-columns: repeat(4, 1fr); }
   @media (max-width: 860px) { .st-grid.g2, .st-grid.g3, .st-grid.g4 { grid-template-columns: 1fr; } }
   .st-bleed { display: flex; flex-direction: column; gap: 14px; }
-  .st-bleed .st-fig img { border-radius: 0; }
-  .st-bleed .st-fig figcaption { position: absolute; left: var(--gutter); bottom: 22px; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(10,10,10,.72); color: #fff; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .st-bleed { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+  .st-bleed .st-fig figcaption { position: absolute; left: 18px; bottom: 18px; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.85); color: #1D1D1F; font-weight: 600; font-size: 13px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .st-facts-wrap, .st-list-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
   @media (max-width: 860px) { .st-facts-wrap, .st-list-wrap { grid-template-columns: 1fr; } }
   .st-facts { margin: 0; border-top: 1px solid var(--line); }
@@ -108,8 +108,8 @@ const hasAi = data.sections.some((s) => s.images?.some((i) => i.ai_generated));
   .st-facts dt { color: var(--muted); font-weight: 600; } .st-facts dd { margin: 0; font-weight: 600; font-size: 18px; }
   .st-poster { max-width: 480px; justify-self: center; }
   .st-list { margin: 0; padding: 0; list-style: none; counter-reset: l; display: flex; flex-direction: column; gap: 14px; }
-  .st-list li { counter-increment: l; display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 20px; font-weight: 600; }
-  .st-list li::before { content: counter(l); flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--p1, var(--accent)); color: #fff; font-family: var(--font-display); font-weight: 800; }
+  .st-list li { counter-increment: l; display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 18px; background: var(--card); font-size: 19px; font-weight: 600; }
+  .st-list li::before { content: counter(l); flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-weight: 700; }
   .st-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
   .st-sw { display: flex; flex-direction: column; gap: 6px; }
   .st-sw span { display: block; aspect-ratio: 1; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
@@ -119,13 +119,13 @@ const hasAi = data.sections.some((s) => s.images?.some((i) => i.ai_generated));
   .st-row .st-fig figcaption { font-size: 13px; }
   @media (max-width: 860px) { .st-row { flex-wrap: wrap; } .st-row .st-fig { flex: 1 1 40% !important; } }
   .st-video { display: flex; justify-content: center; }
-  .st-video video { width: min(420px, 100%); height: auto; border-radius: 24px; background: #000; box-shadow: 0 40px 80px -40px rgba(0,0,0,.6); }
-  .st-credits { padding-top: 110px; }
+  .st-video video { width: min(420px, 100%); height: auto; border-radius: 24px; background: #000; }
+  .st-credits { padding-top: 120px; max-width: 900px; }
   .st-credits h2 { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 52px); margin: 0 0 26px; letter-spacing: -0.03em; }
   .st-credits dl { margin: 0; border-top: 1px solid var(--line); }
   .st-credits dl div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .st-credits dt { color: var(--muted); font-weight: 600; } .st-credits dd { margin: 0; font-weight: 600; }
   .st-ia { position: absolute; right: 14px; top: 14px; padding: 4px 9px; border-radius: 999px; background: rgba(10,10,10,.6); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
-  .st-bleed .st-ia { right: var(--gutter); top: 18px; }
+  .st-bleed .st-ia { right: 14px; top: 14px; }
   .st-ai { margin: 26px 0 0; font-size: 13px; color: var(--muted); max-width: 760px; line-height: 1.5; }
 </style>

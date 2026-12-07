@@ -1,20 +1,8 @@
 ---
-import '@fontsource/syne/500.css';
-import '@fontsource/syne/600.css';
-import '@fontsource/syne/700.css';
-import '@fontsource/syne/800.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
-import '@fontsource/inter/800.css';
-import '@fontsource/inter/800-italic.css';
-import '@fontsource/playfair-display/400.css';
-import '@fontsource/playfair-display/500.css';
-import '@fontsource/playfair-display/500-italic.css';
-import '@fontsource/playfair-display/600-italic.css';
-import '@fontsource/playfair-display/700-italic.css';
-import '@fontsource/pacifico/400.css';
 import '../styles/global.css';
 import { SITE, NAV as BASE_NAV } from '../data/site';
 import { SHOP_OPEN } from '../data/shop';
@@ -34,7 +22,6 @@ interface Props {
 const { title, description = `${SITE.name} — ${SITE.role} à ${SITE.city}. Identité visuelle, affiches, packaging, réseaux sociaux et formations.`, footer = true, image = '/images/og/accueil.jpg', whatsapp = true, noindex = false, jsonld = [], type = 'website' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const fullTitle = title === 'Accueil' ? `${SITE.brand} — ${SITE.name}, graphiste à Abidjan` : `${title} — ${SITE.brand}`;
-const letters = SITE.brand.split('');
 const ogImage = new URL(image, Astro.site).toString();
 const canonical = new URL(path === '/' ? '/' : path, Astro.site).toString();
 const origin = Astro.site!.toString().replace(/\/$/, '');
@@ -86,7 +73,7 @@ const graph = [
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -102,8 +89,9 @@ const graph = [
       {NAV.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
     </nav>
     <div class="header-actions">
+      <a class="header-cta" href="/contact">Démarrer un projet</a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Basculer le thème clair ou sombre">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg>
       </button>
       <button class="icon-btn menu-btn" type="button" data-menu aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir le menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
@@ -122,20 +110,16 @@ const graph = [
 
   {footer && (
     <footer class="site-footer">
-      <div class="wordmark" aria-label={SITE.brand}>
-        {letters.map((l) => <span style={l === '.' ? 'color:var(--accent)' : undefined}>{l}</span>)}
+      <p class="foot-note">Graphiste et directeur artistique basé à {SITE.city}. Projets en Côte d'Ivoire, en Afrique de l'Ouest et à distance.</p>
+      <div class="foot-cols">
+        <div><b>Travaux</b><a href="/projets">Tous les projets</a><a href="/projets?cat=identite">Identités visuelles</a><a href="/projets?cat=affiches">Affiches</a><a href="/projets?cat=packaging">Packaging</a></div>
+        <div><b>Studio</b><a href="/a-propos">À propos</a><a href="/cv">CV</a><a href="/contact">Contact</a></div>
+        <div><b>Apprendre</b><a href="/formations">Formations</a><a href="/espace-eleve">Espace élève</a></div>
+        <div><b>Suivre</b><a href={SITE.behance} target="_blank" rel="noopener noreferrer">Behance</a><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a><a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></div>
       </div>
-      <div class="footer-links">
-        <span>© {new Date().getFullYear()} {SITE.name} · {SITE.city}</span>
-        <nav aria-label="Coordonnées et réseaux">
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-          <a href={SITE.phoneHref}>{SITE.phone}</a>
-          <a href={SITE.behance} target="_blank" rel="noopener noreferrer">Behance ↗</a>
-          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
-          <a href="/cv">CV</a>
-          <a href="/espace-eleve">Espace élève</a>
-        </nav>
+      <div class="foot-bottom">
+        <span>© {new Date().getFullYear()} {SITE.name}. Tous droits réservés.</span>
+        <span><a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={SITE.phoneHref}>{SITE.phone}</a></span>
       </div>
     </footer>
   )}
@@ -145,7 +129,6 @@ const graph = [
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.9 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.2Z"/></svg>
     </a>
   )}
-  <div class="cursor" aria-hidden="true"></div>
   <script>
     import '../scripts/core';
   </script>

@@ -138,13 +138,18 @@ if (finePointer && !reduced) {
 /* ---------- révélations au défilement ---------- */
 if (!reduced) {
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: Number(el.dataset.reveal || 0),
+    gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', delay: Number(el.dataset.reveal || 0),
       scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   gsap.utils.toArray<HTMLElement>('[data-lines]').forEach((el) => {
     const spans = el.querySelectorAll('.line-mask > span');
     gsap.to(spans, { y: 0, duration: 1.15, ease: 'expo.out', stagger: 0.12, delay: Number(el.dataset.lines || 0),
       scrollTrigger: { trigger: el, start: 'top 90%' } });
+  });
+  // grandes images qui s'agrandissent doucement en entrant à l'écran (esprit Apple)
+  gsap.utils.toArray<HTMLElement>('[data-zoom]').forEach((el) => {
+    gsap.fromTo(el, { scale: 0.92 }, { scale: 1, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 35%', scrub: true } });
   });
   gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
     gsap.to(el, { yPercent: Number(el.dataset.parallax), ease: 'none',
@@ -232,6 +237,23 @@ document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
       ui.querySelector('.display')!.textContent = 'Showreel bientôt disponible';
     }
   });
+}
+
+/* ---------- accueil : carrousel horizontal (boutons précédent / suivant) ---------- */
+const rail = document.querySelector<HTMLElement>('[data-rail]');
+const prev = document.querySelector<HTMLButtonElement>('[data-rail-prev]');
+const next = document.querySelector<HTMLButtonElement>('[data-rail-next]');
+if (rail && prev && next) {
+  const step = () => (rail.querySelector<HTMLElement>('.rcard')?.offsetWidth || 300) + 20;
+  const sync = () => {
+    prev.disabled = rail.scrollLeft < 8;
+    next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+  };
+  prev.addEventListener('click', () => rail.scrollBy({ left: -step() * 2, behavior: 'smooth' }));
+  next.addEventListener('click', () => rail.scrollBy({ left: step() * 2, behavior: 'smooth' }));
+  rail.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
 }
 
 export { gsap, ScrollTrigger, lenis, reduced, finePointer };

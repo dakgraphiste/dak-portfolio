@@ -1,33 +1,37 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Mascot from '../../components/Mascot.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { PROJECTS, CATEGORIES, catSlug } from '../../data/site';
-const cats = ['Tout', ...CATEGORIES];
+const cats = ['Tout', ...CATEGORIES].filter((c) => c === 'Tout' || PROJECTS.some((p) => p.category === c));
 ---
 <Base title="Projets — identités visuelles, affiches, packaging" description="Projets de Davy Aymard Kouassi (Dak.graphiste) : identités visuelles, affiches, publicité, packaging, réseaux sociaux et retouche photo." image="/images/og/projets.jpg">
-  <section class="wrap" style="padding-top:150px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
-    <h1 class="display" data-lines style="font-size:clamp(52px,8vw,124px);font-weight:600"><span class="line-mask"><span>Projets</span></span><span class="line-mask"><span>sélectionnés</span></span></h1>
-    <p class="muted" data-reveal=".3" style="margin:0;max-width:360px;font-size:17px;line-height:1.5">Identités, réseaux sociaux, campagnes, packagings et affiches, pour des marques locales et internationales, en agence et en freelance.</p>
+  <section class="wrap pj-head">
+    <h1 class="display" data-lines><span class="line-mask"><span>Projets.</span></span></h1>
+    <p data-reveal=".15">Identités, campagnes, réseaux sociaux, packagings et affiches, pour des marques locales et internationales.</p>
   </section>
 
-  <div class="marquee" aria-hidden="true" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0">
-    <div class="marquee-track" style="font-family:var(--font-display);font-weight:600;font-size:64px;letter-spacing:-0.03em;white-space:nowrap">
-      <span style="padding-right:40px">Identité visuelle — <span class="outline">Réseaux sociaux</span> — Campagnes — <span class="outline">Packaging</span> — Affiches — <span class="outline">Key visuals</span> — </span>
-      <span style="padding-right:40px">Identité visuelle — <span class="outline">Réseaux sociaux</span> — Campagnes — <span class="outline">Packaging</span> — Affiches — <span class="outline">Key visuals</span> — </span>
-    </div>
-  </div>
-
-  <section class="wrap" data-filter-scope style="padding-top:72px;padding-bottom:110px">
-    <div class="section-title">
-      <h2>Tous les projets <span class="muted" data-count>({PROJECTS.length})</span></h2>
+  <section class="wrap" data-filter-scope style="padding-bottom:120px">
+    <div class="pj-bar">
       <div class="chips" role="group" aria-label="Filtrer par catégorie">
         {cats.map((c, i) => <button type="button" class="chip" data-filter={c} data-slug={catSlug(c)} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
       </div>
+      <span class="muted" data-count>({PROJECTS.length})</span>
     </div>
     <div class="pgrid">{PROJECTS.map((p) => <ProjectCard project={p} />)}</div>
   </section>
 
-  <div class="cta-band"><Mascot pose={1} bubble="Let'z Go !" /><p>Un projet en tête ?</p><a href="/contact" class="btn btn-fg">Me contacter →</a></div>
+  <div class="cta-band"><p>Un projet en tête ?</p><a href="/contact" class="btn btn-accent">Me contacter</a></div>
 </Base>
 
+<style>
+  .pj-head { padding-top: 130px; padding-bottom: 48px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .pj-head h1 { font-size: clamp(56px, 8vw, 104px); }
+  .pj-head p { margin: 18px 0 0; max-width: 560px; font-size: clamp(19px, 1.7vw, 23px); color: var(--muted); line-height: 1.4; }
+  .pj-bar { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 48px; position: sticky; top: 64px; z-index: 5; }
+  .pj-bar .chips { justify-content: center; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 1px var(--line); }
+  :global(:root[data-theme="dark"]) .pj-bar .chips { background: rgba(28,28,30,.8); }
+  .pj-bar .chip { background: transparent; }
+  .pj-bar .chip[aria-pressed="true"] { background: var(--fg); }
+  .pj-bar [data-count] { display: none; }
+  @media (max-width: 760px) { .pj-bar { position: static; } .pj-bar .chips { border-radius: 22px; } }
+</style>
