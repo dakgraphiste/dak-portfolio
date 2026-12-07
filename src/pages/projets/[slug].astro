@@ -1,12 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { PROJECTS, SITE, sm, srcset, filled, clip } from '../../data/site';
+import { PROJECTS, SELECTION, SITE, sm, srcset, filled, clip } from '../../data/site';
 import Compare from '../../components/case/Compare.astro';
 import CaseStory from '../../components/case/CaseStory.astro';
 // études de cas « récit » (contenu JSON fourni avec le projet)
 const STORIES = import.meta.glob('../../content/projects/*.json', { eager: true, import: 'default' }) as Record<string, any>;
 export function getStaticPaths() {
-  return PROJECTS.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, index: i, next: PROJECTS[(i + 1) % PROJECTS.length], prev: PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length] } }));
+  // navigation « projet suivant » : on reste dans la sélection pour les projets sélectionnés
+  return PROJECTS.map((p, i) => {
+    const list = SELECTION.includes(p) ? SELECTION : PROJECTS, k = list.indexOf(p);
+    return { params: { slug: p.slug }, props: { project: p, index: i, next: list[(k + 1) % list.length], prev: list[(k - 1 + list.length) % list.length] } };
+  });
 }
 const { project: p, index, next, prev } = Astro.props;
 const meta = [['Client', p.client], ['Année', p.year], ['Catégorie', p.categoryLabel], ['Mon rôle', p.role], ['Livrables', p.deliverables]].filter(([, v]) => filled(v));

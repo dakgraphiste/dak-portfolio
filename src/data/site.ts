@@ -428,3 +428,26 @@ export const catSlug = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f
 export const CLIENTS = ['Budweiser', 'TotalEnergies', 'La Vache qui rit', 'Yango', 'FanMilk', 'Bonnet Rouge', 'Mitsubishi', 'Bavaria', 'SuperClean', 'Air Elegance', 'Orika', "Chap'n", 'Lumora', 'Pakinou', 'Trajolou', 'Abodjama', 'Bronzé', 'KPALO', 'Santé Afrique', 'Les Délices Africains'];
 
 // Les formations sont dans src/data/academy.ts
+
+/** Sélection : les projets les plus forts, présentés en grand (accueil + page Projets). Les autres vont dans les archives. */
+export const SELECTION = ['dydy-yeman-casino-de-paris', 'budweiser', 'chapn', 'arsenal-man-city', 'totalenergies-rentree', 'orika',
+  'la-vache-qui-rit', 'yango', 'lumora', 'mitsubishi-destinator', 'posters-can-2025', 'fanmilk']
+  .map((s) => PROJECTS.find((p) => p.slug === s)!).filter(Boolean);
+
+// Phrases courtes sous le titre de chaque tuile (sinon : type de projet)
+const TAGLINES: Record<string, string> = {
+  'dydy-yeman-casino-de-paris': 'Une campagne 360, du post Instagram au billboard.',
+  'arsenal-man-city': 'Un stade, un canon, quatre portraits. Une affiche.',
+  'chapn': "Une fintech qui va vite. Une identité qui suit.",
+  'orika': 'Le geste du soin, devenu symbole.',
+  'lumora': 'La lumière comme point de départ.',
+  'budweiser': 'Le contenu social d’une marque mondiale.',
+  'totalenergies-rentree': 'Le key visual de la rentrée.',
+  'la-vache-qui-rit': 'Une icône, au quotidien sur les réseaux.',
+  'yango': 'Des campagnes pour plusieurs pays.',
+  'mitsubishi-destinator': 'Des key visuals pour un SUV taillé pour la route.',
+  'posters-can-2025': 'Une série de posters pour vivre la CAN.',
+  'fanmilk': 'Du contenu frais pour trois pays.',
+};
+/** Phrase courte d'un projet (sinon : type de projet). */
+export const tagline = (p: Project) => TAGLINES[p.slug] || p.categoryLabel;

@@ -1,32 +1,15 @@
 ---
 // Accueil — refonte épurée : un titre, de grandes images, des projets présentés comme des produits.
 import Base from '../layouts/Base.astro';
-import { existsSync } from 'node:fs';
-import { PROJECTS, CLIENTS, srcset, sm, type Project } from '../data/site';
+import { PROJECTS, CLIENTS, srcset, sm, tagline as line, type Project } from '../data/site';
 import { PRODUCTS, SHOP_OPEN } from '../data/shop';
 
 const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 const pic = (name: string) => `/images/projets/${name}.webp`;
 const url = (p: Project) => `/projets/${p.slug}`;
 
-// Phrases courtes sous le titre de chaque tuile (sinon : type de projet)
-const LINE: Record<string, string> = {
-  'dydy-yeman-casino-de-paris': 'Une campagne 360, du post Instagram au billboard.',
-  'arsenal-man-city': 'Un stade, un canon, quatre portraits. Une affiche.',
-  'chapn': "Une fintech qui va vite. Une identité qui suit.",
-  'orika': 'Le geste du soin, devenu symbole.',
-  'lumora': 'La lumière comme point de départ.',
-  'budweiser': 'Le contenu social d’une marque mondiale.',
-  'totalenergies-rentree': 'Le key visual de la rentrée.',
-  'la-vache-qui-rit': 'Une icône, au quotidien sur les réseaux.',
-  'yango': 'Des campagnes pour plusieurs pays.',
-};
-const line = (p: Project) => LINE[p.slug] || p.categoryLabel;
 
-const grid = ['chapn', 'budweiser', 'orika', 'totalenergies-rentree', 'la-vache-qui-rit', 'lumora'].map((s) => P[s]).filter(Boolean);
-const shown = new Set(['dydy-yeman-casino-de-paris', 'arsenal-man-city', ...grid.map((p) => p.slug)]);
-// Carrousel : versions verticales des autres projets
-const rail = PROJECTS.filter((p) => !shown.has(p.slug) && existsSync(`public${p.poster.split('?')[0]}`)).slice(0, 14);
+const grid = ['chapn', 'budweiser', 'orika', 'totalenergies-rentree'].map((s) => P[s]).filter(Boolean);
 
 const skills = [
   ['Identité visuelle', 'Logo, palette, typographie et charte : une marque reconnaissable partout.'],
@@ -99,22 +82,7 @@ const ars = P['arsenal-man-city'];
     ))}
   </section>
 
-  <!-- Carrousel horizontal -->
-  <section class="rail-sec" aria-labelledby="t-rail">
-    <div class="wrap rail-head">
-      <h2 id="t-rail" class="sec-h">Encore plus de projets.</h2>
-      <div class="rail-nav"><button type="button" class="rail-btn" data-rail-prev aria-label="Projets précédents">‹</button><button type="button" class="rail-btn" data-rail-next aria-label="Projets suivants">›</button></div>
-    </div>
-    <div class="rail" data-rail>
-      {rail.map((p) => (
-        <a class="rcard" href={url(p)}>
-          <img src={sm(p.poster)} srcset={`${sm(p.poster)} 480w, ${p.poster} 900w`} sizes="300px" alt="" loading="lazy" />
-          <span class="rcard-cap"><small>{p.categoryLabel}</small><b>{p.title.replace(/ — .*$/, '')}</b></span>
-        </a>
-      ))}
-      <a class="rcard rcard-all" href="/projets"><b>Tous les projets</b><span class="more">{PROJECTS.length} projets</span></a>
-    </div>
-  </section>
+  <div class="wrap all-link" data-reveal><a class="btn btn-fg" href="/projets">Voir la sélection complète</a></div>
 
   <!-- Savoir-faire -->
   <section class="wrap skills-sec" aria-labelledby="t-skills">
@@ -127,7 +95,7 @@ const ars = P['arsenal-man-city'];
   <!-- Chiffres -->
   <section class="wrap figs" aria-label="Chiffres clés">
     <div data-reveal><b><span data-countup="7">7</span>+</b><span>ans de métier</span></div>
-    <div data-reveal=".06"><b data-countup={PROJECTS.length}>{PROJECTS.length}</b><span>projets présentés</span></div>
+    <div data-reveal=".06"><b data-countup={PROJECTS.length}>{PROJECTS.length}</b><span>projets au portfolio</span></div>
     <div data-reveal=".12"><b data-countup={CLIENTS.length}>{CLIENTS.length}</b><span>marques accompagnées</span></div>
     <div data-reveal=".18"><b data-countup="8">8</b><span>pays d’Afrique</span></div>
   </section>
@@ -198,23 +166,7 @@ const ars = P['arsenal-man-city'];
   @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } .gtile-img { margin: 28px 20px 0; } }
 
   .sec-h { margin: 0; font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.035em; line-height: 1.08; font-weight: 700; }
-  .rail-sec { padding-top: 120px; }
-  .rail-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
-  .rail-nav { display: flex; gap: 10px; }
-  .rail-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--bg-2); color: var(--fg); font-size: 24px; line-height: 1; cursor: pointer; transition: background-color .2s, opacity .2s; }
-  .rail-btn:hover { background: var(--line); }
-  .rail-btn:disabled { opacity: .35; cursor: default; }
-  .rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 20px; scroll-padding: 0 max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); }
-  .rail::-webkit-scrollbar { display: none; }
-  .rcard { flex: 0 0 auto; width: clamp(240px, 24vw, 310px); aspect-ratio: 3 / 4; border-radius: var(--radius); overflow: hidden; position: relative; scroll-snap-align: start; background: var(--bg-2); }
-  .rcard img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-  .rcard:hover img { transform: scale(1.04); }
-  .rcard-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 22px 20px; display: flex; flex-direction: column; gap: 2px; color: #FFFFFF; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
-  .rcard-cap small { font-size: 13px; opacity: .8; }
-  .rcard-cap b { font-size: 20px; letter-spacing: -0.02em; }
-  .rcard-all { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; }
-  .rcard-all b { font-size: 26px; letter-spacing: -0.02em; }
-
+  .all-link { display: flex; justify-content: center; padding-top: 56px; }
   .skills-sec { padding-top: 120px; }
   .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
   .skill { background: var(--bg-2); border-radius: 22px; padding: 32px 28px; }
