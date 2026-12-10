@@ -1,83 +1,64 @@
 ---
-// Projets : la sélection en grand (grille éditoriale), puis les archives en liste avec vignettes.
+// Projets : la sélection en grandes tuiles, puis les archives en petites cartes.
 import Base from '../../layouts/Base.astro';
 import { PROJECTS, SELECTION, srcset, sm, tagline } from '../../data/site';
 const picked = new Set(SELECTION.map((p) => p.slug));
 const archives = PROJECTS.filter((p) => !picked.has(p.slug));
 const short = (t: string) => t.replace(/^Posters — /, 'Posters ').replace(/ — .*$/, '');
-const YEAR = new Date().getFullYear();
-const n2 = (i: number) => String(i).padStart(2, '0');
-const thumbs = (p: (typeof PROJECTS)[number]) => [p.cover, ...p.gallery].filter((u, k, a) => a.findIndex((x) => x.split('?')[0] === u.split('?')[0]) === k).slice(0, 3);
 ---
 <Base title="Projets — identités visuelles, affiches, packaging" description="Projets de Davy Aymard Kouassi (Dak.graphiste) : identités visuelles, affiches, publicité, packaging, réseaux sociaux et retouche photo." image="/images/og/projets.jpg">
   <section class="wrap pj-head">
-    <h1 class="display" data-lines><span class="line-mask"><span>Projets<sup>({SELECTION.length})</sup></span></span></h1>
-    <p data-reveal=".15">Une sélection de campagnes, d’identités et d’affiches pour des marques locales et internationales. Le reste est rangé dans les archives.</p>
+    <h1 data-lines><span class="line-mask"><span>Projets.</span></span></h1>
+    <p data-reveal=".15">Une sélection de campagnes, d’identités et d’affiches pour des marques locales et internationales.</p>
+    <nav class="pj-jump" data-reveal=".25" aria-label="Sections"><a href="#selection">Sélection ({SELECTION.length})</a><a href="#archives">Archives ({archives.length})</a></nav>
   </section>
 
-  <section class="wrap" aria-labelledby="t-sel">
-    <div class="sec-mark"><span>(01)</span><span id="t-sel">(Sélection)</span><span>© {YEAR}</span></div>
-    <div class="sel">
-      {SELECTION.map((p, i) => (
-        <a href={`/projets/${p.slug}`} class:list={['sc', i % 3 === 0 ? 'sc-full' : 'sc-half']} data-reveal={i % 3 === 2 ? '.08' : undefined}>
-          <div class="sc-img"><img src={p.cover} srcset={srcset(p.cover)} sizes={i % 3 === 0 ? '100vw' : '(max-width: 860px) 100vw, 50vw'} alt="" loading={i < 2 ? 'eager' : 'lazy'} /></div>
-          <div class="sc-cap">
-            <span>({n2(i + 1)})</span>
-            <span class="sc-t"><b>{short(p.title)}</b><small>{tagline(p)}</small></span>
-            <span class="sc-r">{p.categoryLabel}{p.year && <><br />© {p.year}</>}</span>
-          </div>
+  <section id="selection" class="pj-sel" aria-label="Sélection">
+    <div class="wrap">
+      <div class="tiles">
+        {SELECTION.map((p, i) => (
+          <a href={`/projets/${p.slug}`} class:list={['tile', { 'tile-wide': i % 3 === 0 }]} data-reveal={i % 3 === 2 ? '.08' : undefined}>
+            <span class="tile-img"><img src={p.cover} srcset={srcset(p.cover)} sizes={i % 3 === 0 ? '(max-width: 1240px) 100vw, 800px' : '(max-width: 860px) 100vw, 620px'} alt="" loading={i < 2 ? 'eager' : 'lazy'} /></span>
+            <span class="tile-txt"><small>{p.categoryLabel}{p.year && ` · ${p.year}`}</small><b>{short(p.title)}</b><span>{tagline(p)}</span><span class="more">Voir le projet</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pj-arch" id="archives" aria-labelledby="t-arch">
+    <header class="pj-arch-head"><h2 id="t-arch">Archives.</h2><p>D’autres projets, plus courts, rangés ici.</p></header>
+    <div class="arch">
+      {archives.map((p) => (
+        <a class="arch-card" href={`/projets/${p.slug}`}>
+          <span class="arch-img"><img src={sm(p.cover)} alt="" loading="lazy" /></span>
+          <small>{p.categoryLabel}{p.year && ` · ${p.year}`}</small>
+          <b>{short(p.title)}</b>
         </a>
       ))}
     </div>
   </section>
-
-  <section class="wrap arch-sec" id="archives" aria-labelledby="t-arch">
-    <div class="sec-mark"><span>(02)</span><span id="t-arch">(Archives · {archives.length})</span><span>© {YEAR}</span></div>
-    <ul class="arch">
-      {archives.map((p) => (
-        <li><a href={`/projets/${p.slug}`}>
-          <span class="arch-y">{p.year || '—'}</span>
-          <b>{short(p.title)}</b>
-          <span class="arch-c">{p.categoryLabel}</span>
-          <span class="arch-t">{thumbs(p).map((u) => <img src={sm(u)} alt="" loading="lazy" />)}</span>
-        </a></li>
-      ))}
-    </ul>
-  </section>
 </Base>
 
 <style>
-  .pj-head { padding-top: 150px; padding-bottom: 80px; display: grid; grid-template-columns: 2fr 1fr; gap: var(--gutter); align-items: end; }
-  .pj-head h1 { font-size: clamp(72px, 13vw, 240px); letter-spacing: -0.07em; line-height: .82; }
-  .pj-head sup { font-size: .16em; letter-spacing: 0; vertical-align: top; margin-left: .3em; position: relative; top: .5em; }
-  .pj-head p { margin: 0; max-width: 360px; font-size: 15px; color: var(--muted); }
-  @media (max-width: 760px) { .pj-head { grid-template-columns: 1fr; } }
-
-  .sel { display: grid; grid-template-columns: 1fr 1fr; gap: 72px var(--gutter); padding: 40px 0 140px; }
-  .sc { display: flex; flex-direction: column; }
-  .sc-full { grid-column: 1 / -1; }
-  .sc-img { border-radius: var(--radius); overflow: hidden; background: var(--bg-2); aspect-ratio: 4 / 3; }
-  .sc-full .sc-img { aspect-ratio: 16 / 7.5; }
-  .sc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .sc:hover .sc-img img { transform: scale(1.03); }
-  .sc-cap { display: grid; grid-template-columns: 60px 1fr auto; gap: var(--gutter); padding-top: 12px; font-size: 13px; font-weight: 500; }
-  .sc-t { display: flex; flex-direction: column; gap: 2px; }
-  .sc-t b { font-size: clamp(24px, 2.4vw, 40px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; transition: color .3s; }
-  .sc:hover .sc-t b { color: var(--accent); }
-  .sc-t small { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .sc-r { text-align: right; color: var(--muted); }
-  @media (max-width: 860px) { .sel { grid-template-columns: 1fr; gap: 48px; } .sc-full .sc-img { aspect-ratio: 4 / 3; } .sc-cap { grid-template-columns: 40px 1fr; } .sc-r { display: none; } }
-
-  .arch-sec { padding-bottom: 80px; }
-  .arch { list-style: none; margin: 40px 0 0; padding: 0; }
-  .arch li { border-bottom: 1px solid var(--line); }
-  .arch li:first-child { border-top: 1px solid var(--line); }
-  .arch a { display: grid; grid-template-columns: 1fr 2fr 1fr auto; gap: var(--gutter); align-items: center; padding: 10px 0; min-height: 66px; }
-  .arch-y { font-size: 13px; font-weight: 500; }
-  .arch b { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.045em; transition: transform .5s var(--ease), color .3s; }
-  .arch a:hover b { transform: translateX(10px); color: var(--accent); }
-  .arch-c { font-size: 13px; color: var(--muted); }
-  .arch-t { display: flex; gap: 6px; justify-content: flex-end; }
-  .arch-t img { width: 64px; height: 44px; object-fit: cover; border-radius: 2px; }
-  @media (max-width: 760px) { .arch a { grid-template-columns: 52px 1fr; } .arch-c, .arch-t { display: none; } }
+  .pj-head { padding-top: clamp(120px, 14vw, 170px); padding-bottom: 56px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .pj-head h1 { margin: 0; font-size: clamp(56px, 9vw, 120px); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
+  .pj-head p { margin: 0; max-width: 560px; font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); }
+  .pj-jump { display: flex; gap: 8px; margin-top: 8px; }
+  .pj-jump a { padding: 8px 16px; border-radius: 980px; background: var(--bg-2); font-size: 14px; font-weight: 500; }
+  .pj-jump a:hover { background: var(--line); }
+  .pj-sel { background: var(--bg-2); padding: clamp(40px, 5vw, 64px) 0 clamp(80px, 10vw, 120px); }
+  .pj-sel .tile { background: var(--bg); }
+  .pj-arch { padding-top: clamp(80px, 10vw, 120px); padding-bottom: clamp(80px, 10vw, 120px); }
+  .pj-arch-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
+  .pj-arch-head h2 { margin: 0; font-size: clamp(36px, 4.4vw, 56px); font-weight: 600; letter-spacing: -0.045em; }
+  .pj-arch-head p { margin: 0; color: var(--muted); }
+  .arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 32px 20px; }
+  .arch-card { display: flex; flex-direction: column; gap: 4px; }
+  .arch-img { display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--bg-2); margin-bottom: 10px; }
+  .arch-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .arch-card:hover .arch-img img { transform: scale(1.04); }
+  .arch-card small { font-size: 13px; color: var(--muted); }
+  .arch-card b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .arch-card:hover b { color: var(--accent-text); }
 </style>

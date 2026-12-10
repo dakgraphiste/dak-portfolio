@@ -1,258 +1,188 @@
 ---
-// Accueil « studio + école » : énergie, parallaxe, diagonales.
-// Deux portes d'entrée : « Je veux un visuel » (projets) et « Je veux apprendre » (aperçu de Dak Studio School, site de l'école sous /ecole).
+// Accueil dak.graphiste : sobre, épuré, premium. Beaucoup d'air, de grandes images, peu d'effets.
 import Base from '../layouts/Base.astro';
-import { PROJECTS, CLIENTS, SELECTION, srcset, sm, tagline, type Project } from '../data/site';
-import { COURSES, TRACKS, courseBySlug, lessonCount, LEVEL_DOTS } from '../data/academy';
+import { PROJECTS, CLIENTS, SELECTION, srcset, tagline, type Project } from '../data/site';
+import { COURSES, TRACKS } from '../data/academy';
 
-const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
-const pic = (name: string) => `/images/projets/${name}.webp`;
-const url = (p: Project) => `/projets/${p.slug}`;
 const short = (t: string) => t.replace(/^Posters — /, 'Posters ').replace(/ — .*$/, '');
-const n2 = (i: number) => String(i).padStart(2, '0');
-
-// affiches qui flottent dans l'ouverture : [image, gauche %, haut %, largeur px, rotation, profondeur]
-const FLOAT: [string, number, number, number, number, number][] = [
-  ['ars-city-p02', 4, 14, 250, -9, 0.55],
-  ['dydy-04-key-visual', 78, 9, 230, 8, 0.8],
-  ['budweiser-poster', 84, 56, 210, -6, 0.35],
-  ['orika-poster', 9, 60, 190, 7, 0.9],
-  ['chapn-brand-poster', 62, 66, 170, -11, 1.2],
+const url = (p: Project) => `/projets/${p.slug}`;
+const [lead, ...rest] = SELECTION;
+const tiles = rest.slice(0, 6); // 6 tuiles : grande, petite, petite, grande, petite, petite
+const SERVICES = [
+  ['Identité visuelle', 'Logo, plateforme de marque, charte graphique : une marque cohérente sur tous ses supports.', 'chapn'],
+  ['Campagnes & key visuals', 'Un concept, un visuel fort, puis toutes ses déclinaisons, de l’affichage au digital.', 'totalenergies-rentree'],
+  ['Réseaux sociaux', 'Gabarits, séries et calendriers de contenus pour des marques qui publient chaque semaine.', 'budweiser'],
+  ['Affiches & packaging', 'Des affiches qui arrêtent le regard et des emballages qui se démarquent en rayon.', 'arsenal-man-city'],
 ];
-
-// projets en défilement horizontal
-const reel = SELECTION.slice(0, 7);
-
-const totalLessons = COURSES.reduce((n, c) => n + lessonCount(c), 0);
-
-const bandA = ['Identité visuelle', 'Affiches', 'Campagnes 360', 'Réseaux sociaux', 'Retouche', 'Direction artistique'];
-const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos pas à pas', 'Du débutant à l’avancé'];
+const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 ---
-<Base title="Accueil" heroDark>
-  <!-- ===== Ouverture : titre géant + affiches en profondeur ===== -->
-  <section class="op" data-op data-mouse-scope>
-    {FLOAT.map(([im, x, y, w, r, d]) => (
-      <div class="op-float" style={`left:${x}%;top:${y}%;width:${w}px;--r:${r}deg`} data-speed={d} data-mouse={String(Math.round(d * 30))}>
-        <img src={sm(pic(im))} srcset={`${sm(pic(im))} 480w, ${pic(im)} 900w`} sizes={`${w}px`} alt="" loading="eager" />
-      </div>
-    ))}
-    <div class="op-center">
-      <p class="op-kick" data-reveal><span class="dot"></span>Davy Aymard Kouassi · Creative Director · Abidjan</p>
-      <h1 class="op-title" data-lines>
-        <span class="line-mask"><span>Je crée des visuels</span></span>
-        <span class="line-mask"><span>qui <em>marquent.</em></span></span>
-        <span class="line-mask"><span class="op-out">Et je t’apprends</span></span>
-        <span class="line-mask"><span class="op-out">à le faire.</span></span>
-      </h1>
-      <div class="op-doors" data-reveal=".4">
-        <a class="door door-a" href="#projets"><small>01 · Marques</small><b>Je veux un visuel</b><i aria-hidden="true">→</i></a>
-        <a class="door door-b" href="#academie"><small>02 · Élèves</small><b>Je veux apprendre</b><i aria-hidden="true">→</i></a>
-      </div>
-    </div>
-    <div class="op-scroll" aria-hidden="true"><span></span>Défile</div>
+<Base title="Accueil">
+  <!-- ouverture -->
+  <section class="h-hero wrap">
+    <p class="h-kick" data-reveal>Davy Aymard Kouassi · Creative Director · Abidjan</p>
+    <h1 class="h-title" data-lines><span class="line-mask"><span>Des visuels</span></span><span class="line-mask"><span>qui <span class="h-acc">marquent.</span></span></span></h1>
+    <p class="h-sub" data-reveal=".2">Identités visuelles, campagnes, affiches et packaging pour des marques ambitieuses, d’Abidjan à l’international.</p>
+    <div class="h-ctas" data-reveal=".3"><a class="btn btn-fg" href="/projets">Voir les projets</a><a class="more" href="/contact">Démarrer un projet</a></div>
   </section>
 
-  <!-- ===== Bandes obliques qui se croisent ===== -->
-  <div class="bands" aria-hidden="true">
-    <div class="band band-a"><div class="band-track" data-band="-1">{[0, 1, 2].map(() => bandA.map((t) => <span>{t}<i>✦</i></span>))}</div></div>
-    <div class="band band-b"><div class="band-track" data-band="1">{[0, 1, 2].map(() => bandB.map((t) => <span>{t}<i>●</i></span>))}</div></div>
-  </div>
+  <a class="h-show wrap" href={url(lead)} aria-label={`Voir le projet ${short(lead.title)}`}>
+    <figure data-zoom><img src={lead.cover} srcset={srcset(lead.cover)} sizes="(max-width: 1240px) 100vw, 1240px" alt="" fetchpriority="high" /></figure>
+    <span class="h-show-cap"><span><b>{short(lead.title)}</b><small>{tagline(lead)}</small></span><span class="more">Voir le projet</span></span>
+  </a>
 
-  <!-- ===== Projets : défilement horizontal épinglé ===== -->
-  <section class="hs" id="projets" data-hs aria-labelledby="t-proj">
-    <div class="hs-pin">
-      <div class="hs-head wrap">
-        <h2 id="t-proj" class="hs-title"><span>Projets</span><sup>({SELECTION.length})</sup></h2>
-        <p>Des campagnes, des identités et des affiches pour Budweiser, TotalEnergies, Yango, Orika et d’autres.</p>
-      </div>
-      <div class="hs-track" data-hs-track>
-        {reel.map((p, i) => (
-          <a class="panel" href={url(p)} style={`--tilt:${i % 2 ? 2.5 : -2.5}deg`}>
-            <div class="panel-img"><img src={p.cover} srcset={srcset(p.cover)} sizes="(max-width: 860px) 90vw, 60vw" alt="" loading="lazy" data-hs-img /></div>
-            <div class="panel-cap"><span class="panel-n">{n2(i + 1)}</span><span><b>{short(p.title)}</b><small>{tagline(p)}</small></span><span class="panel-go">Voir →</span></div>
-          </a>
-        ))}
-        <a class="panel panel-all" href="/projets"><b>Tous les<br />projets</b><span>→</span></a>
-      </div>
-      <div class="hs-bar" aria-hidden="true"><i data-hs-bar></i></div>
-    </div>
+  <!-- marques -->
+  <section class="h-brands wrap" aria-label="Marques accompagnées">
+    <p>Ils m’ont fait confiance</p>
+    <ul>{CLIENTS.slice(0, 12).map((c) => <li>{c}</li>)}</ul>
   </section>
 
-  <!-- ===== Dak Studio School : l'école a son propre site, ici un aperçu ===== -->
-  <section class="aca" id="academie" aria-labelledby="t-aca">
+  <!-- projets -->
+  <section class="h-work" aria-labelledby="t-work">
     <div class="wrap">
-      <div class="aca-head">
-        <h2 id="t-aca" class="aca-title" data-lines><span class="line-mask"><span>Dak Studio</span></span><span class="line-mask"><span>School.</span></span></h2>
-        <div class="aca-intro" data-reveal>
-          <p>Mon école de design graphique, ouverte à tous : des cours en ligne et à Abidjan, construits à partir de vrais projets clients. Du premier logo à la direction artistique.</p>
-          <ul class="aca-kpis"><li><b>{TRACKS.length}</b> parcours</li><li><b>{COURSES.length}</b> cours</li><li><b>{totalLessons}</b> leçons</li></ul>
-        </div>
-      </div>
-
-      <div class="tracks">
-        {TRACKS.map((t, i) => (
-          <a class="track" href={`/ecole/parcours/${t.slug}`} data-straighten style={`--r:${[-4, 3, -2][i % 3]}deg`}>
-            <div class="track-img"><img src={sm(t.img)} srcset={srcset(t.img)} sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy" /></div>
-            <div class="track-txt">
-              <span class="track-n">Parcours {n2(i + 1)}</span>
-              <h3>{t.title}</h3>
-              <p>{t.tagline}</p>
-              <ul>{t.courses.map((s) => { const c = courseBySlug(s); return <li><span class="lv" aria-label={c.level}>{Array.from({ length: 3 }, (_, k) => <i class:list={{ on: k < LEVEL_DOTS[c.level] }}></i>)}</span>{c.title}</li>; })}</ul>
-              <span class="track-go">Découvrir le parcours →</span>
-            </div>
+      <header class="h-head" data-reveal>
+        <h2 id="t-work">Projets sélectionnés.</h2>
+        <p>Des campagnes, des identités et des affiches, conçues pour durer.</p>
+      </header>
+      <div class="tiles">
+        {tiles.map((p, i) => (
+          <a class:list={['tile', { 'tile-wide': i % 3 === 0 }]} href={url(p)} data-reveal={i % 3 === 2 ? '.08' : undefined}>
+            <span class="tile-img"><img src={p.cover} srcset={srcset(p.cover)} sizes={i % 3 === 0 ? '(max-width: 1240px) 100vw, 800px' : '(max-width: 860px) 100vw, 620px'} alt="" loading="lazy" /></span>
+            <span class="tile-txt">
+              <small>{p.categoryLabel}</small>
+              <b>{short(p.title)}</b>
+              <span>{tagline(p)}</span>
+              <span class="more">Voir le projet</span>
+            </span>
           </a>
         ))}
       </div>
-      <div class="aca-cta" data-reveal><a class="btn btn-fg" href="/ecole">Visiter l’école →</a><a class="btn aca-line" href="/ecole#lecon">Leçon gratuite</a><a class="btn aca-line" href="/espace-eleve">Espace élève</a></div>
+      <p class="h-all"><a class="btn btn-line" href="/projets">Tous les projets</a></p>
     </div>
   </section>
 
-  <!-- ===== À propos : portrait en parallaxe, mot géant derrière ===== -->
-  <section class="me" aria-labelledby="t-me">
-    <p class="me-word" aria-hidden="true" data-drift="-18">DAVY · DAK · DAVY · DAK ·</p>
-    <div class="wrap me-grid">
-      <figure class="me-photo" data-speed="0.25"><img src="/images/davy.webp" srcset="/images/davy-480.webp 480w, /images/davy.webp 900w" sizes="(max-width: 860px) 80vw, 420px" alt="Davy Aymard Kouassi, alias Dak" width="900" height="1349" loading="lazy" /></figure>
-      <div class="me-txt">
-        <h2 id="t-me" data-reveal>Salut, moi c’est <span>Dak.</span></h2>
-        <p data-reveal=".1">Davy Aymard Kouassi, directeur artistique à Abidjan. Plus de 6 ans en agence et en freelance à créer des identités, des affiches et des campagnes, pour des marques locales et internationales. Aujourd’hui, je transmets aussi ce métier.</p>
-        <ul class="me-figs" data-reveal=".2"><li><b data-countup={CLIENTS.length}>{CLIENTS.length}</b><span>marques</span></li><li><b data-countup="8">8</b><span>pays</span></li><li><b data-countup={PROJECTS.length}>{PROJECTS.length}</b><span>projets</span></li></ul>
-        <a class="ulink" href="/a-propos" data-reveal=".3">Mon parcours</a>
+  <!-- savoir-faire -->
+  <section class="h-serv" aria-labelledby="t-serv">
+    <div class="wrap">
+      <header class="h-head" data-reveal>
+        <h2 id="t-serv">Ce que je fais.</h2>
+        <p>Du concept au fichier final, avec la même exigence.</p>
+      </header>
+      <div class="serv">
+        {SERVICES.map(([t, d, s], i) => (
+          <div class="serv-card" data-reveal={String(i * 0.06)}>
+            <span class="serv-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+            {P[s] && <a class="more" href={`/projets/${s}`}>Exemple : {short(P[s].title)}</a>}
+          </div>
+        ))}
       </div>
     </div>
-    <div class="me-brands marquee" aria-label="Marques accompagnées"><div class="marquee-track">{[0, 1].map((k) => CLIENTS.map((c) => <span aria-hidden={k ? 'true' : undefined}>{c}</span>))}</div></div>
   </section>
 
-  <!-- ===== Double appel final, coupé en diagonale ===== -->
-  <section class="split" aria-label="Commencer">
-    <a class="split-a" href="/contact"><small>Pour les marques</small><b>Démarrer<br />un projet</b><span>→</span></a>
-    <a class="split-b" href="/ecole"><small>Pour les élèves</small><b>Dak Studio<br />School</b><span>→</span></a>
+  <!-- chiffres -->
+  <section class="h-figs wrap" aria-label="En chiffres">
+    <div data-reveal><b><span data-countup="6">6</span>+</b><span>années d’expérience</span></div>
+    <div data-reveal=".08"><b data-countup={CLIENTS.length}>{CLIENTS.length}</b><span>marques accompagnées</span></div>
+    <div data-reveal=".16"><b data-countup="8">8</b><span>pays</span></div>
+  </section>
+
+  <!-- à propos -->
+  <section class="h-me wrap" aria-labelledby="t-me">
+    <figure class="h-me-pic" data-reveal><img src="/images/davy.webp" srcset="/images/davy-480.webp 480w, /images/davy.webp 900w" sizes="(max-width: 860px) 100vw, 520px" alt="Davy Aymard Kouassi, alias Dak" width="900" height="1349" loading="lazy" /></figure>
+    <div class="h-me-txt">
+      <h2 id="t-me" data-reveal>Bonjour,<br />je suis Davy.</h2>
+      <p data-reveal=".1">Directeur artistique à Abidjan, plus de 6 ans en agence et en freelance. Je conçois des identités, des campagnes et des affiches pour des marques locales et internationales, avec une obsession : que chaque visuel serve un objectif clair.</p>
+      <div class="h-ctas" data-reveal=".2"><a class="btn btn-fg" href="/a-propos">Mon parcours</a><a class="more" href="/cv">Voir le CV</a></div>
+    </div>
+  </section>
+
+  <!-- l'école -->
+  <section class="wrap h-school-wrap" aria-labelledby="t-school">
+    <a class="h-school" href="/ecole">
+      <span class="h-school-txt">
+        <small>Dak Studio School</small>
+        <b id="t-school">J’enseigne aussi<br />le design.</b>
+        <span>{TRACKS.length} parcours et {COURSES.length} cours, en ligne et à Abidjan, construits à partir de vrais projets.</span>
+        <span class="more">Découvrir l’école</span>
+      </span>
+      <span class="h-school-img" aria-hidden="true"><img src={TRACKS[0].img} alt="" loading="lazy" /></span>
+    </a>
   </section>
 </Base>
 
 <style>
-  /* ---------- ouverture ---------- */
-  .op { position: relative; min-height: 100svh; background: #0B0B0B; color: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 110px var(--gutter) 90px; }
-  .op::before { content: ''; position: absolute; left: 50%; top: 50%; width: 70vw; height: 70vw; margin: -35vw; border-radius: 50%; background: radial-gradient(circle, rgba(255,90,31,.35), rgba(255,90,31,0) 60%); pointer-events: none; }
-  .op-float { position: absolute; z-index: 1; transform: rotate(var(--r)); transition: translate .9s var(--ease); }
-  .op-float img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
-  .op-center { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-  .op-kick { margin: 0; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 10px; }
-  .op-kick .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,90,31,.25); }
-  .op-title { margin: 0; font-size: clamp(44px, 8.2vw, 150px); font-weight: 800; letter-spacing: -0.06em; line-height: .9; text-transform: uppercase; }
-  .op-title em { font-style: normal; color: var(--accent); }
-  .op-out { -webkit-text-stroke: 1.5px #FFFFFF; color: transparent; }
-  .op-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(680px, 100%); margin-top: 10px; }
-  .door { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 56px 18px 20px; border-radius: 6px; text-align: left; transition: transform .5s var(--ease), background-color .3s, color .3s; }
-  .door small { font-size: 12px; opacity: .7; } .door b { font-size: clamp(18px, 1.8vw, 24px); font-weight: 700; letter-spacing: -0.03em; }
-  .door i { position: absolute; right: 18px; top: 50%; translate: 0 -50%; font-style: normal; font-size: 24px; transition: transform .4s var(--ease); }
-  .door:hover { transform: translateY(-4px) rotate(-1deg); } .door:hover i { transform: translateX(5px); }
-  .door-a { background: var(--accent); color: #FFFFFF; }
-  .door-b { background: #FFFFFF; color: #0B0B0B; }
-  .op-scroll { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.5); }
-  .op-scroll span { width: 1px; height: 36px; background: linear-gradient(#FFFFFF, transparent); animation: drip 1.8s var(--ease) infinite; transform-origin: top; }
-  @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
-  @media (max-width: 860px) {
-    .op-float { width: 34vw !important; opacity: .55; }
-    .op-float:nth-child(n+4) { display: none; }
-    .op-doors { grid-template-columns: 1fr; }
-    .op-scroll { display: none; }
-  }
+  /* ouverture */
+  .h-hero { padding-top: clamp(120px, 14vw, 180px); padding-bottom: 56px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .h-kick { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .h-title { margin: 0; font-size: clamp(52px, 8.4vw, 112px); font-weight: 600; letter-spacing: -0.05em; line-height: .98; }
+  .h-acc { color: var(--accent); }
+  .h-sub { margin: 0; max-width: 620px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; color: var(--muted); }
+  .h-ctas { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 
-  /* ---------- bandes obliques ---------- */
-  .bands { position: relative; height: clamp(200px, 22vw, 320px); margin: -70px 0 -40px; z-index: 3; overflow: hidden; pointer-events: none; }
-  .band { position: absolute; left: -5%; right: -5%; top: 50%; padding: 16px 0; white-space: nowrap; }
-  .band-a { background: var(--accent); color: #FFFFFF; transform: translateY(-60%) rotate(-4deg); z-index: 2; }
-  .band-b { background: #0B0B0B; color: #FFFFFF; transform: translateY(-30%) rotate(3deg); }
-  .band-track { display: flex; width: max-content; will-change: transform; }
-  .band span { display: inline-flex; align-items: center; gap: 22px; padding-right: 22px; font-size: clamp(22px, 3vw, 44px); font-weight: 800; letter-spacing: -0.03em; text-transform: uppercase; }
-  .band i { font-style: normal; font-size: .55em; opacity: .8; }
+  .h-show { display: block; padding-bottom: 24px; }
+  .h-show figure { margin: 0; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 8.5; background: var(--bg-2); }
+  .h-show img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .h-show:hover img { transform: scale(1.02); }
+  .h-show-cap { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 18px 6px 0; }
+  .h-show-cap > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+  .h-show-cap b { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .h-show-cap small { font-size: 15px; color: var(--muted); }
+  @media (max-width: 700px) { .h-show figure { aspect-ratio: 4 / 5; } .h-show-cap .more { display: none; } }
 
-  /* ---------- projets : horizontal ---------- */
-  .hs { position: relative; background: var(--bg); }
-  .hs-pin { height: 100svh; min-height: 640px; display: flex; flex-direction: column; justify-content: center; gap: 28px; overflow: hidden; padding-top: 70px; }
-  .hs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; width: 100%; }
-  .hs-title { margin: 0; font-size: clamp(56px, 9vw, 160px); font-weight: 800; letter-spacing: -0.065em; line-height: .82; text-transform: uppercase; }
-  .hs-title sup { font-size: .18em; letter-spacing: 0; vertical-align: top; position: relative; top: .4em; margin-left: .2em; color: var(--accent); }
-  .hs-head p { margin: 0; max-width: 340px; color: var(--muted); font-size: 15px; }
-  .hs-track { display: flex; gap: 28px; padding: 10px var(--gutter) 20px; width: max-content; will-change: transform; }
-  .panel { flex: none; width: min(58vw, 860px); transform: rotate(var(--tilt)); transition: transform .6s var(--ease); }
-  .panel:hover { transform: rotate(0deg) translateY(-6px); }
-  .panel-img { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: var(--bg-2); }
-  .panel-img img { width: 118%; max-width: none; height: 100%; object-fit: cover; will-change: transform; }
-  .panel-cap { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; padding-top: 14px; }
-  .panel-n { font-size: 44px; font-weight: 800; letter-spacing: -0.06em; line-height: .8; color: var(--accent); }
-  .panel-cap b { display: block; font-size: clamp(22px, 2.2vw, 34px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-  .panel-cap small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
-  .panel-go { font-size: 14px; font-weight: 600; padding-top: 4px; }
-  .panel-all { width: 340px; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border-radius: 6px; background: #0B0B0B; color: #FFFFFF; transform: rotate(2deg); }
-  .panel-all b { font-size: 48px; font-weight: 800; letter-spacing: -0.06em; line-height: .9; text-transform: uppercase; }
-  .panel-all span { font-size: 48px; color: var(--accent); }
-  .hs-bar { margin: 0 var(--gutter); height: 2px; background: var(--line); }
-  .hs-bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-  @media (max-width: 860px) {
-    .hs-pin { height: auto; min-height: 0; padding: 90px 0 40px; }
-    .hs-head { flex-direction: column; align-items: flex-start; }
-    .hs-track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 30px; }
-    .panel { width: 84vw; scroll-snap-align: center; }
-    .panel-all { width: 70vw; }
-    .hs-bar { display: none; }
-  }
+  /* marques */
+  .h-brands { padding-top: 72px; padding-bottom: 96px; text-align: center; }
+  .h-brands p { margin: 0 0 26px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .h-brands ul { list-style: none; margin: 0 auto; padding: 0; max-width: 980px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px; }
+  .h-brands li { font-size: clamp(18px, 1.8vw, 24px); font-weight: 600; letter-spacing: -0.03em; color: var(--fg); opacity: .38; }
 
-  /* ---------- académie ---------- */
-  .aca { position: relative; background: var(--accent); color: #0B0B0B; padding: 170px 0 180px; margin-top: 40px; clip-path: polygon(0 90px, 100% 0, 100% calc(100% - 90px), 0 100%); }
-  .aca-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; }
-  .aca-title { margin: 0; font-size: clamp(60px, 10vw, 180px); font-weight: 800; letter-spacing: -0.07em; line-height: .82; text-transform: uppercase; }
-  .aca-intro p { margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.4; font-weight: 500; }
-  .aca-kpis { display: flex; gap: 28px; list-style: none; margin: 22px 0 0; padding: 0; font-size: 14px; font-weight: 600; }
-  .aca-kpis b { display: block; font-size: 44px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
-  .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 90px; }
-  .track { display: flex; flex-direction: column; background: #FFFFFF; color: #0B0B0B; border-radius: 8px; overflow: hidden; transform: rotate(var(--r)); box-shadow: 0 30px 60px -36px rgba(0,0,0,.5); transition: box-shadow .4s; }
-  .track:hover { box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
-  .track-img { aspect-ratio: 16 / 10; overflow: hidden; }
-  .track-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
-  .track:hover .track-img img { transform: scale(1.06); }
-  .track-txt { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px 24px; flex: 1; }
-  .track-n { font-size: 12px; font-weight: 700; color: var(--accent-text); text-transform: uppercase; letter-spacing: .08em; }
-  .track h3 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
-  .track p { margin: 0; color: rgba(0,0,0,.6); font-size: 15px; }
-  .track ul { list-style: none; margin: 14px 0 0; padding: 0; font-size: 14px; }
-  .track li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(0,0,0,.1); }
-  .lv { display: inline-flex; gap: 3px; } .lv i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,.15); } .lv i.on { background: var(--accent); }
-  .track-go { margin-top: auto; padding-top: 16px; font-weight: 700; font-size: 14px; }
-  .aca-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 64px; }
-  .aca-line { border-color: #0B0B0B; color: #0B0B0B; }
-  .aca-line:hover { background: #0B0B0B; color: #FFFFFF; }
-  .aca .btn-fg { background: #0B0B0B; color: #FFFFFF; } .aca .btn-fg:hover { background: #FFFFFF; color: #0B0B0B; }
-  @media (max-width: 960px) {
-    .aca { padding: 120px 0 130px; clip-path: polygon(0 40px, 100% 0, 100% calc(100% - 40px), 0 100%); }
-    .aca-head, .tracks { grid-template-columns: 1fr; }
-  }
+  /* titres de section */
+  .h-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: clamp(40px, 5vw, 64px); }
+  .h-head h2 { margin: 0; font-size: clamp(40px, 5.4vw, 72px); font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
+  .h-head p { margin: 0; font-size: clamp(17px, 1.5vw, 21px); color: var(--muted); max-width: 560px; }
 
-  /* ---------- à propos ---------- */
-  .me { position: relative; padding: 140px 0 60px; overflow: hidden; }
-  .me-word { position: absolute; top: 90px; left: 0; margin: 0; white-space: nowrap; font-size: clamp(120px, 22vw, 380px); font-weight: 800; letter-spacing: -0.07em; line-height: .8; -webkit-text-stroke: 1.5px var(--line); color: transparent; pointer-events: none; }
-  .me-grid { position: relative; display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: clamp(32px, 6vw, 110px); align-items: center; }
-  .me-photo { margin: 0; transform: rotate(-3deg); }
-  .me-photo img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 50px 90px -40px rgba(0,0,0,.6); }
-  .me-txt h2 { margin: 0; font-size: clamp(44px, 6vw, 100px); font-weight: 800; letter-spacing: -0.06em; line-height: .9; }
-  .me-txt h2 span { color: var(--accent); }
-  .me-txt p { margin: 24px 0 0; max-width: 560px; font-size: 18px; line-height: 1.5; color: var(--muted); }
-  .me-figs { display: flex; gap: 40px; list-style: none; margin: 32px 0; padding: 0; }
-  .me-figs b { display: block; font-size: 56px; font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
-  .me-figs span { font-size: 13px; color: var(--muted); }
-  .me-brands { margin-top: 110px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .me-brands .marquee-track { gap: 56px; animation-duration: 45s; }
-  .me-brands span { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; opacity: .75; }
-  @media (max-width: 860px) { .me-grid { grid-template-columns: 1fr; } .me-photo { width: 78%; } }
+  /* projets */
+  .h-work { background: var(--bg-2); padding: clamp(80px, 10vw, 130px) 0; }
+  .h-all { text-align: center; margin: 48px 0 0; }
 
-  /* ---------- double appel final ---------- */
-  .split { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 70vh; margin-top: 90px; }
-  .split a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 60px var(--gutter); transition: filter .3s; overflow: hidden; }
-  .split-a { background: #0B0B0B; color: #FFFFFF; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); margin-right: -6vw; z-index: 1; }
-  .split-b { background: var(--accent); color: #0B0B0B; padding-left: calc(6vw + var(--gutter)) !important; }
-  .split small { font-size: 14px; font-weight: 600; opacity: .7; }
-  .split b { font-size: clamp(44px, 6.4vw, 120px); font-weight: 800; letter-spacing: -0.065em; line-height: .86; text-transform: uppercase; transition: transform .6s var(--ease); }
-  .split span { font-size: 56px; line-height: 1; transition: transform .5s var(--ease); }
-  .split a:hover b { transform: translateX(14px); } .split a:hover span { transform: translateX(20px) rotate(-30deg); }
-  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } .split-a { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); margin: 0 0 -8vh; } .split-b { padding-top: calc(8vh + 60px) !important; padding-left: var(--gutter) !important; } }
+  /* savoir-faire */
+  .h-serv { padding: clamp(80px, 10vw, 130px) 0; }
+  .serv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .serv-card { display: flex; flex-direction: column; gap: 10px; padding: 30px 26px 32px; border-radius: 24px; background: var(--bg-2); }
+  .serv-n { font-size: 13px; font-weight: 600; color: var(--accent-text); }
+  .serv-card h3 { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+  .serv-card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; flex: 1; }
+  .serv-card .more { font-size: 14px; margin-top: 8px; }
+  @media (max-width: 1000px) { .serv { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .serv { grid-template-columns: 1fr; } }
+
+  /* chiffres */
+  .h-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: clamp(80px, 10vw, 130px); text-align: center; }
+  .h-figs div { display: flex; flex-direction: column; gap: 6px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .h-figs b { font-size: clamp(48px, 6vw, 80px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .h-figs div > span { font-size: 15px; color: var(--muted); }
+  @media (max-width: 600px) { .h-figs { grid-template-columns: 1fr; gap: 0; } }
+
+  /* à propos */
+  .h-me { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-bottom: clamp(80px, 10vw, 130px); }
+  .h-me-pic { margin: 0; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg-2); }
+  .h-me-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .h-me-txt { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .h-me-txt h2 { margin: 0; font-size: clamp(40px, 5vw, 68px); font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
+  .h-me-txt p { margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--muted); max-width: 540px; }
+  .h-me-txt .h-ctas { justify-content: flex-start; }
+  @media (max-width: 860px) { .h-me { grid-template-columns: 1fr; } .h-me-pic { aspect-ratio: 1 / 1; } }
+
+  /* école */
+  .h-school-wrap { padding-bottom: clamp(80px, 10vw, 130px); }
+  .h-school { display: grid; grid-template-columns: 1fr 1fr; border-radius: 28px; overflow: hidden; background: #000; color: #F5F5F7; min-height: 440px; }
+  .h-school-txt { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: clamp(32px, 5vw, 64px); }
+  .h-school-txt small { font-size: 14px; font-weight: 600; color: #FF7A3D; }
+  .h-school-txt b { font-size: clamp(34px, 4vw, 56px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.02; }
+  .h-school-txt > span:not(.more) { color: #A1A1A6; font-size: 17px; max-width: 440px; }
+  .h-school .more { color: #FF7A3D; margin-top: 6px; }
+  .h-school-img { overflow: hidden; }
+  .h-school-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .h-school:hover .h-school-img img { transform: scale(1.03); }
+  @media (max-width: 860px) { .h-school { grid-template-columns: 1fr; } .h-school-img { aspect-ratio: 16 / 10; order: -1; } }
 </style>

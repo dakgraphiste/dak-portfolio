@@ -345,4 +345,31 @@ if (!reduced) {
   }
 }
 
+/* ---------- formulaire de contact (page Contact) ---------- */
+
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+if (form) {
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  let lastSend = 0;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const trap = form.querySelector<HTMLInputElement>('[name="_gotcha"]');
+    if (trap && trap.value) return; // robot détecté : on ignore
+    if (Date.now() - lastSend < 15000) { status.textContent = 'Message déjà envoyé, merci de patienter quelques secondes.'; return; }
+    lastSend = Date.now();
+    if (form.action.includes('VOTRE_ID')) {
+      const d = new FormData(form);
+      const body = [...d.entries()].map(([k, v]) => `${k} : ${v}`).join('\n');
+      window.location.href = `mailto:dakgraphiste@gmail.com?subject=${encodeURIComponent('Nouveau projet')}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+    status.textContent = 'Envoi…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      status.textContent = res.ok ? 'Message envoyé — merci ! Je te réponds vite.' : "Oups, l'envoi a échoué. Écris-moi à dakgraphiste@gmail.com.";
+      if (res.ok) form.reset();
+    } catch { status.textContent = "Oups, l'envoi a échoué. Écris-moi à dakgraphiste@gmail.com."; }
+  });
+}
+
 export { gsap, ScrollTrigger, lenis, reduced, finePointer };

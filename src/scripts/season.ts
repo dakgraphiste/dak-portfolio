@@ -8,7 +8,8 @@ if (isDecember) {
   const root = document.documentElement;
   root.classList.add('season-dec');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let off = false; try { off = localStorage.getItem('dak-snow') === 'off'; } catch {}
+  // site sobre : la neige est coupée par défaut, le visiteur peut la lancer avec le bouton ❄
+  let off = true; try { off = localStorage.getItem('dak-snow') !== 'on'; } catch {}
 
   // --- bandeau discret : vœux + compte à rebours vers le Nouvel An
   const year = now.getFullYear() + 1;

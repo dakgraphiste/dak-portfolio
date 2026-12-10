@@ -1,121 +1,96 @@
 ---
+// À propos : sobre, en sections aérées (portrait, chiffres, expertises, outils, méthode, parcours)
 import Base from '../layouts/Base.astro';
-import Mascot from '../components/Mascot.astro';
-import { SITE, PROJECTS, CLIENTS, sm, srcset, filled } from '../data/site';
+import { SITE, PROJECTS, CLIENTS } from '../data/site';
 import { CV } from '../data/cv';
-const P = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 const expertises = ['Direction artistique', 'Identité visuelle & logo', 'Content calendars & réseaux sociaux', 'Key visuals & campagnes', 'Packaging & produit', 'Affiches & illustration', 'Motion design'];
 const tools = ['Photoshop', 'Illustrator', 'InDesign', 'After Effects', 'Premiere Pro', ...CV.ai];
-const marq = ['Budweiser', 'TotalEnergies', 'La Vache qui rit', 'Yango', 'FanMilk', 'Bonnet Rouge', 'Mitsubishi', 'Bavaria', 'SuperClean', 'Air Elegance', 'Orika', "Chap'n"];
 const jobs = [
-  ['Aujourd’hui', CV.title, 'Freelance · Dak.graphiste, Abidjan'],
+  ['Aujourd’hui', CV.title, 'Freelance · dak.graphiste, Abidjan'],
   ...CV.experience.map((e) => [`${e.from} – ${e.to}`, e.role, `${e.company} · ${e.place}`]),
   [CV.side.year, CV.side.role, CV.side.company],
 ];
 const diplomas = CV.education.map((e) => [e.year, e.title, e.school]);
+const method = [
+  ['Écouter', 'Brief, objectifs, cible et contraintes : on pose les bases ensemble.'],
+  ['Explorer', 'Recherches, moodboard et pistes créatives pour trouver la bonne direction.'],
+  ['Créer', 'Design, déclinaisons et allers-retours jusqu’au résultat juste.'],
+  ['Livrer', 'Fichiers prêts à l’emploi, charte et accompagnement pour la suite.'],
+];
 ---
 <Base title="À propos — Davy Aymard Kouassi, Creative Director" description="Davy Aymard Kouassi, alias Dak : Creative Director & Visual Strategist à Abidjan. Parcours, expertises, outils et diplômes." image="/images/og/a-propos.jpg">
-  <section class="wrap ab-hero" data-mouse-scope>
-    <div class="ab-text">
-      <span class="eyebrow" data-reveal>À propos · CV · Abidjan</span>
-      <h1 class="display" data-lines style="font-size:clamp(48px,7vw,104px);font-weight:600"><span class="line-mask"><span>Bonjour, je suis</span></span><span class="line-mask"><span>Davy, alias <span class="accent">Dak.</span></span></span></h1>
-      <p class="muted" data-reveal=".3" style="margin:0;max-width:560px;font-size:19px;line-height:1.55">Fort de plus de 6 ans d’expérience en agence en design graphique et direction artistique, j’ai développé une approche créative ancrée dans la rigueur et l’audace visuelle. Basé à Abidjan, je maîtrise toute la chaîne créative, du concept au livrable final, sur des projets d’identité visuelle, de communication publicitaire et de motion design.</p>
-      <div data-reveal=".45" style="display:flex;gap:12px;flex-wrap:wrap">
-        <a href="/cv" class="btn btn-fg">Voir mon CV →</a>
-        {SITE.cv && <a href={SITE.cv} class="btn btn-line" download>PDF ↓</a>}
-        <a href="/contact" class="btn btn-line">Me contacter</a>
-      </div>
-      <div class="ab-stats" data-reveal=".6">
-        <div><span class="display">{CV.years}+ ans</span><span class="muted">d'expérience</span></div>
-        <div><span class="display">{PROJECTS.length}</span><span class="muted">projets présentés</span></div>
-        <div><span class="display">{CLIENTS.length}</span><span class="muted">marques accompagnées</span></div>
-      </div>
-    </div>
-    <div class="ab-portrait">
-      <div class="l1" data-mouse="-36" aria-hidden="true"></div>
-      <div class="l2" data-mouse="20"><img class="photo" src="/images/davy.webp" srcset="/images/davy-480.webp 480w, /images/davy.webp 900w" sizes="360px" alt="Portrait de Davy Aymard Kouassi, graphiste à Abidjan" width="900" height="1349" fetchpriority="high" /></div>
-      <div class="l3" data-mouse="70" aria-hidden="true"><img class="masc" src="/images/mascotte.webp" alt="" width="382" height="1241" loading="lazy" /></div>
-    </div>
+  <section class="wrap ab-hero">
+    <p class="ab-kick" data-reveal>À propos</p>
+    <h1 data-lines><span class="line-mask"><span>Bonjour, je suis Davy,</span></span><span class="line-mask"><span>alias <span class="ab-acc">Dak.</span></span></span></h1>
+    <p class="ab-lead" data-reveal=".2">Creative Director & Visual Strategist à Abidjan. Plus de {CV.years} ans en agence et en freelance, du concept au livrable final : identités visuelles, communication publicitaire et motion design.</p>
+    <div class="ab-ctas" data-reveal=".3"><a href="/cv" class="btn btn-fg">Voir mon CV</a>{SITE.cv && <a href={SITE.cv} class="btn btn-line" download>Télécharger le PDF</a>}<a href="/contact" class="more">Me contacter</a></div>
   </section>
 
-  <div class="marquee" aria-hidden="true" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0">
-    <div class="marquee-track">{[...marq, ...marq].map((m) => <span class="ab-pill">{m}</span>)}</div>
-  </div>
+  <figure class="wrap ab-pic" data-zoom><img src="/images/davy.webp" srcset="/images/davy-480.webp 480w, /images/davy.webp 900w" sizes="(max-width: 1240px) 100vw, 1240px" alt="Portrait de Davy Aymard Kouassi, graphiste à Abidjan" width="900" height="1349" fetchpriority="high" /></figure>
 
-  <section class="wrap ab-two">
-    <div><h2 class="display ab-h2">Expertises</h2>{expertises.map((e, i) => <div class="ab-row"><span>{e}</span><span class="muted">{String(i + 1).padStart(2, '0')}</span></div>)}</div>
-    <div><h2 class="display ab-h2">Outils</h2><div style="display:flex;flex-wrap:wrap;gap:10px">{tools.map((t) => <span class="ab-tool">{t}</span>)}</div></div>
+  <section class="wrap ab-figs" aria-label="En chiffres">
+    <div><b>{CV.years}+</b><span>années d’expérience</span></div>
+    <div><b>{PROJECTS.length}</b><span>projets présentés</span></div>
+    <div><b>{CLIENTS.length}</b><span>marques accompagnées</span></div>
   </section>
 
-  <section class="wrap method">
-    <div class="section-title"><h2>Ma méthode</h2><span class="muted">Du brief au fichier final</span></div>
-    <div class="method-row">
-      <div class="mstep" data-reveal><span class="mnum">01</span><b>Écouter</b><span>Brief, objectifs, cible et contraintes : on pose les bases ensemble.</span></div>
-      <div class="mstep" data-reveal=".12"><span class="mnum">02</span><b>Explorer</b><span>Recherches, moodboard et pistes créatives pour trouver la bonne direction.</span></div>
-      <div class="mstep" data-reveal=".24"><span class="mnum">03</span><b>Créer</b><span>Design, déclinaisons et allers-retours jusqu’au résultat juste.</span></div>
-      <div class="mstep" data-reveal=".36"><span class="mnum">04</span><b>Livrer</b><span>Fichiers prêts à l’emploi, charte et accompagnement pour la suite.</span></div>
+  <section class="ab-soft">
+    <div class="wrap ab-two">
+      <div><h2>Expertises.</h2><ul class="ab-list">{expertises.map((e) => <li>{e}</li>)}</ul></div>
+      <div><h2>Outils.</h2><div class="ab-tools">{tools.map((t) => <span>{t}</span>)}</div>
+        <h2 style="margin-top:56px">Marques.</h2><p class="ab-brands">{CLIENTS.join(' · ')}</p></div>
     </div>
   </section>
 
-  <section class="wrap" style="padding-bottom:110px">
-    <h2 class="display ab-h2">Expérience</h2>
-    {jobs.map(([w, r, p]) => <div class="ab-job ab-row"><span class="muted">{w}</span><span class="r">{r}</span><span class="muted">{p}</span></div>)}
+  <section class="wrap ab-sec">
+    <h2 class="ab-h2">Ma méthode.</h2>
+    <div class="ab-method">{method.map(([t, d], i) => <div data-reveal={String(i * 0.06)}><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></div>)}</div>
   </section>
 
-  {diplomas.length > 0 && (
-  <section class="wrap" style="padding-bottom:110px">
-    <h2 class="display ab-h2">Formation</h2>
-    {diplomas.map(([y, t, sc]) => <div class="ab-job ab-row"><span class="muted">{y}</span><span class="r">{t}</span><span class="muted">{sc}</span></div>)}
+  <section class="wrap ab-sec">
+    <h2 class="ab-h2">Parcours.</h2>
+    <div class="ab-rows">{jobs.map(([w, r, p]) => <div><span>{w}</span><b>{r}</b><span>{p}</span></div>)}</div>
+    {diplomas.length > 0 && <>
+      <h2 class="ab-h2" style="margin-top:72px">Formation.</h2>
+      <div class="ab-rows">{diplomas.map(([y, t, sc]) => <div><span>{y}</span><b>{t}</b><span>{sc}</span></div>)}</div>
+    </>}
   </section>
-  )}
-
-  <div class="cta-band"><Mascot pose={2} bubble="On y va ?" /><p>Travaillons ensemble.</p><a href="/contact" class="btn btn-fg">Me contacter →</a></div>
 </Base>
 
-<style is:global>
-  .method { padding-bottom: 96px; }
-  .method-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; counter-reset: m; }
-  .mstep { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 30px 26px 34px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line); overflow: hidden; transition: transform .5s var(--spring), color .4s; }
-  .mstep::before { content: ''; position: absolute; inset: 0; background: var(--grad); transform: translateY(101%); transition: transform .55s cubic-bezier(.7,0,.2,1); }
-  .mstep > * { position: relative; }
-  .mstep:hover { transform: translateY(-6px); color: #fff; }
-  .mstep:hover::before { transform: none; }
-  .mstep .mnum { font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; color: var(--accent-large); transition: color .4s; }
-  .mstep:hover .mnum { color: #fff; }
-  .mstep b { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-  .mstep span:last-child { font-size: 16px; line-height: 1.55; opacity: .85; }
-  .ab-hero { padding-top: 150px; padding-bottom: 96px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center; justify-content: space-between; }
-  .ab-text { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
-  .ab-stats { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 12px; }
-  .ab-stats > div { display: flex; flex-direction: column; gap: 4px; }
-  .ab-stats .display { font-size: 44px; font-weight: 500; }
-  .ab-portrait { position: relative; flex: 0 1 460px; height: 580px; min-width: 300px; }
-  .ab-portrait > div { position: absolute; transition: translate 1s var(--ease); }
-  .ab-portrait .l1 { left: 40px; top: 0; width: 360px; height: 480px; border-radius: 32px; background: var(--grad); transform: rotate(-6deg); }
-  .ab-portrait .l2 { background: #10121c !important; overflow: hidden; }
-  .ab-portrait .l2 .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
-  .ab-portrait .l2 { left: 60px; top: 50px; width: 360px; height: 480px; border-radius: 32px; background: var(--card); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; }
-  .ab-portrait .l3 { left: 0; bottom: 0; width: 180px; height: 220px; border-radius: 24px; overflow: hidden; transform: rotate(-10deg); box-shadow: 0 30px 50px -20px rgba(0,0,0,.5); }
-  .ab-portrait .l3 { background: radial-gradient(circle at 50% 30%, #FFE3D3, #F1ECE6 70%); display: flex; align-items: flex-end; justify-content: center; }
-  .ab-portrait .l3 .masc { height: 94%; width: auto; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.25)); }
-  .ab-pill { padding: 12px 22px; border-radius: 999px; border: 1px solid var(--line); font-size: 18px; font-weight: 500; white-space: nowrap; margin-right: 12px; }
-  .ab-two { display: flex; flex-wrap: wrap; gap: 64px; padding-top: 96px; padding-bottom: 72px; }
-  .ab-two > div { flex: 1 1 420px; min-width: 0; }
-  .ab-h2 { font-size: 48px; font-weight: 600; margin: 0 0 32px; }
-  .ab-row { display: flex; justify-content: space-between; padding: 22px 0; border-top: 1px solid var(--line); font-size: 22px; transition: padding-left .4s var(--ease), color .3s; }
-  .ab-row:hover { padding-left: 16px; color: var(--accent); }
-  .ab-tool { padding: 14px 22px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 17px; font-weight: 500; transition: transform .35s var(--spring), background-color .3s, color .3s; }
-  .ab-tool:hover { transform: translateY(-4px) scale(1.06); background: var(--accent); color: #0A0A0A; }
-  .ab-job { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; }
-  .ab-job .r { font-weight: 500; }
-  @media (max-width: 700px) { .ab-job { grid-template-columns: 1fr; gap: 6px; } }
-  .dip { border-top: 1px solid var(--line); }
-  .dip:last-of-type { border-bottom: 1px solid var(--line); }
-  .dip summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(100px, 220px) minmax(0, 1fr) 48px; gap: 24px; align-items: center; padding: 24px 0; }
-  .dip summary::-webkit-details-marker { display: none; }
-  .dip .dt { display: flex; flex-direction: column; gap: 6px; }
-  .dip .dt b { font-size: 26px; font-weight: 500; }
-  .dip .plus { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; transition: transform .45s var(--ease), background-color .3s; }
-  .dip[open] .plus { transform: rotate(45deg); background: var(--accent); color: #0A0A0A; border-color: var(--accent); }
-  .dip p { margin: 0 0 28px; padding-left: calc(min(220px, 30%) + 24px); font-size: 17px; line-height: 1.6; max-width: 900px; }
+<style>
+  .ab-hero { padding-top: clamp(120px, 14vw, 170px); padding-bottom: 56px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .ab-kick { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .ab-hero h1 { margin: 0; font-size: clamp(44px, 7vw, 96px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .ab-acc { color: var(--accent); }
+  .ab-lead { margin: 0; max-width: 640px; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; color: var(--muted); }
+  .ab-ctas { display: flex; gap: 14px 22px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .ab-pic { margin: 0 auto; }
+  .ab-pic img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 22%; border-radius: 28px; background: #10121c; }
+  .ab-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: clamp(64px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 100px); text-align: center; }
+  .ab-figs div { display: flex; flex-direction: column; gap: 6px; }
+  .ab-figs b { font-size: clamp(44px, 5.6vw, 72px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .ab-figs span { font-size: 15px; color: var(--muted); }
+  .ab-soft { background: var(--bg-2); padding: clamp(72px, 9vw, 120px) 0; }
+  .ab-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); }
+  .ab-two h2, .ab-h2 { margin: 0 0 28px; font-size: clamp(32px, 4vw, 52px); font-weight: 600; letter-spacing: -0.045em; }
+  .ab-list { list-style: none; margin: 0; padding: 0; }
+  .ab-list li { padding: 16px 0; border-top: 1px solid var(--line); font-size: 19px; font-weight: 500; letter-spacing: -0.015em; }
+  .ab-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ab-tools span { padding: 9px 16px; border-radius: 980px; background: var(--bg); font-size: 15px; font-weight: 500; }
+  .ab-brands { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; }
+  @media (max-width: 860px) { .ab-two { grid-template-columns: 1fr; } .ab-figs { grid-template-columns: 1fr; gap: 32px; } }
+  .ab-sec { padding-top: clamp(72px, 9vw, 120px); }
+  .ab-sec:last-of-type { padding-bottom: clamp(72px, 9vw, 120px); }
+  .ab-method { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .ab-method div { padding: 28px 24px 30px; border-radius: 24px; background: var(--bg-2); display: flex; flex-direction: column; gap: 8px; }
+  .ab-method span { font-size: 13px; font-weight: 600; color: var(--accent-text); }
+  .ab-method b { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+  .ab-method p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  @media (max-width: 1000px) { .ab-method { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .ab-method { grid-template-columns: 1fr; } }
+  .ab-rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--line); }
+  .ab-rows > div:last-child { border-bottom: 1px solid var(--line); }
+  .ab-rows span { color: var(--muted); font-size: 15px; }
+  .ab-rows b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  @media (max-width: 700px) { .ab-rows > div { grid-template-columns: 1fr; gap: 4px; } }
 </style>
