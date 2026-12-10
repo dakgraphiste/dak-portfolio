@@ -65,8 +65,8 @@ const statusFr: Record<string, string> = { ACCEPTED: 'Payé', PENDING: 'En atten
 
     {data.others.length > 0 && (
       <div>
-        <div class="section-title" style="margin-top:56px"><h2>À découvrir</h2><a class="muted" href="/formations">Tout le catalogue →</a></div>
-        <div class="pmini">{data.others.map((c) => <a href={`/formations/${c.slug}`}><img src={c.img} alt="" loading="lazy" /><span><b>{c.title}</b><span class="muted">{c.level} · {c.status === 'ouvert' && c.priceFcfa ? fcfa(c.priceFcfa) : 'Bientôt'}</span></span></a>)}</div>
+        <div class="section-title" style="margin-top:56px"><h2>À découvrir</h2><a class="muted" href="/ecole/formations">Tout le catalogue →</a></div>
+        <div class="pmini">{data.others.map((c) => <a href={`/ecole/cours/${c.slug}`}><img src={c.img} alt="" loading="lazy" /><span><b>{c.title}</b><span class="muted">{c.level} · {c.status === 'ouvert' && c.priceFcfa ? fcfa(c.priceFcfa) : 'Bientôt'}</span></span></a>)}</div>
       </div>
     )}
 

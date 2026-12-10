@@ -1,5 +1,5 @@
 // Dak Studio School : parcours, cours, niveaux et leçons.
-// ─ Pour ajouter un cours : copier un bloc de COURSES, changer le slug (adresse : /formations/<slug>).
+// ─ Pour ajouter un cours : copier un bloc de COURSES, changer le slug (adresse : /ecole/cours/<slug>).
 // ─ Quand une vidéo est tournée : passer la leçon en `ready: true` (et `free: true` pour une leçon offerte en aperçu).
 // ─ Vidéo : mettre l'identifiant Bunny Stream de la leçon dans `video` (Bunny → Stream → la vidéo → « Video ID »).
 // ─ Quand les inscriptions ouvrent : `status: 'ouvert'` et un `priceFcfa` (ex. 25000, multiple de 5).

@@ -1,0 +1,122 @@
+---
+// Dak Studio School : site de l'école, séparé visuellement du site perso dak.graphiste.
+// Même projet (même hébergement, même espace élève), mais sa propre identité : menu, pied de page, couleurs.
+import '@fontsource-variable/inter-tight';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import '../styles/academy.css';
+import '../styles/school.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  footer?: boolean;
+  image?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+  heroDark?: boolean; // la page commence par un bandeau sombre : menu en blanc
+  whatsapp?: boolean;
+}
+const { title, description = 'Dak Studio School : cours de design graphique en ligne et à Abidjan. Identité visuelle, affiches, réseaux sociaux, retouche photo et packaging, du niveau débutant à avancé.', footer = true, image = '/images/og/formations.jpg', noindex = false, jsonld = [], heroDark = false, whatsapp = true } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const fullTitle = title === 'Accueil' ? 'Dak Studio School — l’école de design graphique de Dak' : `${title} — Dak Studio School`;
+const ogImage = new URL(image, Astro.site).toString();
+const canonical = new URL(path, Astro.site).toString();
+const origin = Astro.site!.toString().replace(/\/$/, '');
+const graph = [
+  { '@type': 'EducationalOrganization', '@id': `${origin}/ecole#ecole`, name: 'Dak Studio School', url: `${origin}/ecole`, logo: `${origin}/favicon-32.png`,
+    founder: { '@type': 'Person', '@id': `${origin}/#davy`, name: SITE.name, url: `${origin}/a-propos` },
+    address: { '@type': 'PostalAddress', addressLocality: 'Abidjan', addressCountry: 'CI' }, telephone: SITE.phone },
+  ...jsonld
+];
+const NAV = [
+  { href: '/ecole/formations', label: 'Formations' },
+  { href: '/ecole#parcours', label: 'Parcours' },
+  { href: '/ecole#lecon', label: 'Leçon gratuite' },
+  { href: '/ecole#formateur', label: 'Le formateur' },
+  { href: '/ecole#faq', label: 'FAQ' }
+];
+const waitlist = `${SITE.whatsapp}?text=${encodeURIComponent('Bonjour Dak, je veux être prévenu(e) de l’ouverture des formations Dak Studio School.')}`;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content="Dak Studio School" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0D0F12" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script is:inline src="/theme.js"></script>
+  <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+</head>
+<body class="school">
+  <a class="sr-only" href="#contenu">Aller au contenu</a>
+  <header class:list={['site-header', 'school-header', { 'on-hero': heroDark }]}>
+    <a class="s-logo" href="/ecole" aria-label="Accueil Dak Studio School"><b>Dak</b><i>Studio School</i></a>
+    <nav class="s-nav" aria-label="Menu de l’école">
+      {NAV.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="s-actions">
+      <a class="s-login" href="/espace-eleve">Espace élève</a>
+      <a class="s-btn s-btn-accent s-head-cta" href={waitlist} target="_blank" rel="noopener noreferrer">Réserver ma place</a>
+      <button class="icon-btn menu-btn" type="button" data-menu aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir le menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Menu mobile">
+    <a href="/ecole">Accueil</a>
+    {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
+    <a href="/espace-eleve">Espace élève</a>
+  </nav>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  {footer && (
+    <footer class="s-footer">
+      <div class="wrap">
+        <div class="s-foot-top">
+          <div class="s-foot-brand">
+            <a class="s-logo" href="/ecole"><b>Dak</b><i>Studio School</i></a>
+            <p>L’école de design graphique fondée par {SITE.name}, directeur artistique à Abidjan. Des cours concrets, tirés de vrais projets de marque.</p>
+            <a class="s-btn s-btn-accent" href={waitlist} target="_blank" rel="noopener noreferrer">Rejoindre la liste d’attente</a>
+          </div>
+          <div class="s-foot-cols">
+            <div><b>L’école</b><a href="/ecole/formations">Toutes les formations</a><a href="/ecole#parcours">Les parcours</a><a href="/ecole#lecon">Leçon gratuite</a><a href="/ecole#faq">Questions fréquentes</a><a href="/espace-eleve">Espace élève</a></div>
+            <div><b>Contact</b><a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={SITE.phoneHref}>{SITE.phone}</a><a href={`mailto:${SITE.email}`}>Écrire un e-mail</a><span>Abidjan, Côte d’Ivoire</span></div>
+            <div><b>Le studio</b><a href="/">dak.graphiste ↗</a><a href="/projets">Les projets de Davy</a><a href={SITE.behance} target="_blank" rel="noopener noreferrer">Behance</a><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+          </div>
+        </div>
+        <p class="s-foot-mark" aria-hidden="true"><b>Dak</b> <i>Studio School</i></p>
+        <div class="s-foot-bottom"><span>© {year} Dak Studio School · {SITE.name}</span><span>Paiement Mobile Money et carte à l’ouverture des inscriptions</span></div>
+      </div>
+    </footer>
+  )}
+
+  {whatsapp && (
+    <a href={waitlist} class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Écrire à Dak Studio School sur WhatsApp">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.9 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.2Z"/></svg>
+    </a>
+  )}
+  <script>
+    import '../scripts/core';
+  </script>
+</body>
+</html>

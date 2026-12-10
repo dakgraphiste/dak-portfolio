@@ -14,7 +14,7 @@ privatePage(Astro);
 if (!portalReady()) return Astro.rewrite('/espace-eleve');
 const raw = Astro.url.searchParams.get('item');
 const item = parseItem(raw);
-if (!item || !itemOpen(item) || !itemPrice(item)) return Astro.redirect('/formations', 303);
+if (!item || !itemOpen(item) || !itemPrice(item)) return Astro.redirect('/ecole/formations', 303);
 const self = `/espace-eleve/acheter?item=${raw}`;
 const { sb, user } = await currentUser(Astro.request, Astro.cookies);
 if (!user) return Astro.redirect(`${loginUrl(self)}&mode=inscription`, 303);

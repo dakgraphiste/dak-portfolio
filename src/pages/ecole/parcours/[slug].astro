@@ -1,0 +1,65 @@
+---
+// Fiche d'un parcours : plusieurs cours qui s'enchaînent vers un métier
+import School from '../../../layouts/School.astro';
+import CourseCard from '../../../components/academy/CourseCard.astro';
+import { SITE, clip } from '../../../data/site';
+import { TRACKS, courseBySlug, lessonCount, hours, fcfa, type Track } from '../../../data/academy';
+export function getStaticPaths() {
+  return TRACKS.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Track };
+const courses = t.courses.map(courseBySlug);
+const site = Astro.site!.toString().replace(/\/$/, '');
+const total = courses.reduce((n, c) => n + hours(c.duration), 0);
+const lessons = courses.reduce((n, c) => n + lessonCount(c), 0);
+const open = !!t.priceFcfa && courses.every((c) => c.status === 'ouvert');
+const cta = open ? `/espace-eleve/acheter?item=track:${t.slug}` : `${SITE.whatsapp}?text=${encodeURIComponent(`Bonjour Dak, le parcours « ${t.title} » m'intéresse.`)}`;
+const skills = [...new Set(courses.flatMap((c) => c.outcomes))].slice(0, 8);
+const ld = [
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Dak Studio School', item: `${site}/ecole` },
+    { '@type': 'ListItem', position: 2, name: `Parcours ${t.title}`, item: `${site}/ecole/parcours/${t.slug}` }] },
+  { '@type': 'ItemList', name: `Parcours ${t.title}`, itemListElement: courses.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site}/ecole/cours/${c.slug}`, name: c.title })) }
+];
+---
+<School title={`Parcours ${t.title}`} description={clip(`${t.description} ${courses.length} cours, ${total} h de contenu.`)} image={t.img} jsonld={ld} heroDark>
+  <section class="s-phero">
+    <img src={t.img} alt="" fetchpriority="high" />
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/ecole">Dak Studio School</a><span>›</span><a href="/ecole#parcours">Parcours</a></nav>
+      <span class="eyebrow">Parcours métier</span>
+      <h1 class="s-h1" data-lines><span class="line-mask"><span>{t.title}</span></span></h1>
+      <p class="s-lead" data-reveal=".2">{t.description}</p>
+      <div class="s-pfacts">
+        <div><span>Cours</span><b>{courses.length} cours</b></div>
+        <div><span>Leçons</span><b>{lessons}</b></div>
+        <div><span>Durée</span><b>{total} h</b></div>
+        <div><span>Niveau</span><b>{courses[0].level} → {courses[courses.length - 1].level}</b></div>
+        <div><span>Inscriptions</span><b style={open ? '' : 'color:#FF8A57'}>{open ? fcfa(t.priceFcfa) : 'Bientôt'}</b></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="s-subnav" aria-label="Sommaire du parcours">
+    <div class="wrap"><a href="#competences">Compétences</a><a href="#etapes">Les étapes</a><a href="#debouches">Débouchés</a></div>
+  </nav>
+
+  <div class="wrap clayout">
+    <div class="cmain">
+      <section id="competences"><h2>Ce que tu sauras faire</h2><ul class="outs">{skills.map((o) => <li>{o}</li>)}</ul></section>
+      <section id="etapes">
+        <h2>Les étapes</h2>
+        <div class="path">{courses.map((c, i) => <div class="pstep" data-n={i + 1}><CourseCard c={c} step={i + 1} /></div>)}</div>
+      </section>
+      <section id="debouches" class="cproj"><span class="eyebrow">Débouchés</span><p>{t.career}</p></section>
+    </div>
+    <aside class="cbuy" aria-label="Inscription au parcours">
+      <span class="s-buy-tag">{open ? 'Inscriptions ouvertes' : 'Ouverture prochaine'}</span>
+      <span class="price">{open ? fcfa(t.priceFcfa) : 'Tarif bientôt annoncé'}</span>
+      <p class="note">Le parcours complet coûtera moins cher que les cours pris séparément. Rejoins la liste d’attente pour être prévenu(e) en premier.</p>
+      <dl><dt>Cours</dt><dd>{courses.length}</dd><dt>Leçons</dt><dd>{lessons}</dd><dt>Durée totale</dt><dd>{total} h</dd><dt>Projets</dt><dd>{courses.length} projets finaux</dd></dl>
+      {open ? <a href={cta} class="s-btn s-btn-accent">Acheter le parcours <span class="arr">→</span></a> : <a href={cta} target="_blank" rel="noopener noreferrer" class="s-btn s-btn-accent">Rejoindre la liste d’attente <span class="arr">→</span></a>}
+      <a class="portal" href="/espace-eleve">Déjà inscrit(e) ? Ouvre ton espace élève.</a>
+    </aside>
+  </div>
+</School>

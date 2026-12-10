@@ -1,0 +1,38 @@
+---
+// Catalogue de Dak Studio School : tous les cours, filtrables par niveau et par thème
+import School from '../../layouts/School.astro';
+import CourseCard from '../../components/academy/CourseCard.astro';
+import { SITE } from '../../data/site';
+import { COURSES, TRACKS, LEVELS, TOPICS, courseBySlug } from '../../data/academy';
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const ld = [{ '@type': 'ItemList', name: 'Formations Dak Studio School', itemListElement: COURSES.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site}/ecole/cours/${c.slug}`, name: c.title })) }];
+---
+<School title="Toutes les formations" description="Tous les cours de Dak Studio School : design graphique, brand identity, affiches, réseaux sociaux, retouche photo et packaging, en ligne et à Abidjan." jsonld={ld}>
+  <section class="wrap s-page-hero">
+    <nav class="crumbs" aria-label="Fil d'Ariane" style="color:var(--muted)"><a href="/ecole">Dak Studio School</a><span>›</span><span>Formations</span></nav>
+    <h1 class="s-h1" data-lines><span class="line-mask"><span>Toutes les <em>formations.</em></span></span></h1>
+    <p class="s-lead" data-reveal=".2">{COURSES.length} cours à la carte, du niveau débutant à avancé, ou {TRACKS.length} parcours complets qui les enchaînent vers un métier.</p>
+  </section>
+
+  <section class="wrap" style="padding-bottom:40px">
+    <div class="s-tracks" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+      {TRACKS.map((t, i) => (
+        <a class="s-track" href={`/ecole/parcours/${t.slug}`} style="flex-direction:row;align-items:stretch">
+          <span class="s-track-vis" style="flex:0 0 38%;aspect-ratio:auto"><img src={t.img} alt="" loading="lazy" /></span>
+          <span class="s-track-body" style="padding:20px;gap:6px"><span class="eyebrow">Parcours {String(i + 1).padStart(2, '0')}</span><b style="font-size:22px;font-weight:500;letter-spacing:-0.03em">{t.title}</b><span class="muted" style="font-size:14px">{t.courses.length} cours · {courseBySlug(t.courses[0]).level} → {courseBySlug(t.courses[t.courses.length - 1]).level}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="cours" class="wrap" style="padding-top:40px;padding-bottom:120px" data-academy>
+    <div class="afilters">
+      <div class="row" role="group" aria-label="Filtrer par niveau"><span class="lab">Niveau</span>{['Tous', ...LEVELS].map((l, i) => <button type="button" class="chip" data-af="level" data-v={l} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+      <div class="row" role="group" aria-label="Filtrer par thème"><span class="lab">Thème</span>{['Tous', ...TOPICS].map((l, i) => <button type="button" class="chip" data-af="topic" data-v={l} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+    </div>
+    <p class="muted" style="margin:0 0 20px;font-size:14px">Cours affichés <span data-acount>({COURSES.length})</span></p>
+    <div class="cgrid">{COURSES.map((c) => <CourseCard c={c} />)}</div>
+    <p class="aempty" data-aempty hidden>Aucun cours pour cette combinaison. <a href={`${SITE.whatsapp}?text=${encodeURIComponent('Bonjour Dak, je cherche une formation sur mesure.')}`} target="_blank" rel="noopener noreferrer" class="accent">Demande une formation sur mesure →</a></p>
+  </section>
+</School>

@@ -1,0 +1,215 @@
+---
+// Accueil de Dak Studio School
+import School from '../../layouts/School.astro';
+import CourseCard from '../../components/academy/CourseCard.astro';
+import { SITE, CLIENTS, img } from '../../data/site';
+import { COURSES, TRACKS, TOPICS, courseBySlug, lessonCount, hours } from '../../data/academy';
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const totalLessons = COURSES.reduce((n, c) => n + lessonCount(c), 0);
+const totalHours = COURSES.reduce((n, c) => n + hours(c.duration), 0);
+const waitlist = `${SITE.whatsapp}?text=${encodeURIComponent('Bonjour Dak, je veux être prévenu(e) de l’ouverture des formations Dak Studio School.')}`;
+
+const TOPIC_TEXT: Record<string, string> = {
+  Design: 'Composition, typographie, couleur et outils : les bases qui servent à tout.',
+  Brand: 'Du brief à la charte graphique : créer une marque cohérente et la piloter.',
+  Publicité: 'Affiches, posts de marque et campagnes déclinées sur tous les supports.',
+  Retouche: 'Retouche naturelle, lumière et photomontage pour des scènes impossibles.',
+  Packaging: 'De la dieline au rayon : un emballage qui se démarque et se vend.'
+};
+const FORMATS = [
+  { k: 'En ligne', t: 'À ton rythme, partout', d: 'Des vidéos courtes et concrètes, des fiches à télécharger et un projet à rendre. Tu avances quand tu veux.',
+    ico: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
+  { k: 'Présentiel', t: 'En salle, à Abidjan', d: 'On travaille ensemble sur ton écran, en petit groupe. Idéal pour démarrer vite avec des retours immédiats.',
+    ico: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>' },
+  { k: 'Atelier', t: 'Sur un vrai brief', d: 'Un format intensif pour les profils déjà lancés : un brief, une équipe, une présentation comme en agence.',
+    ico: '<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/><path d="M13 7l4 4"/>' }
+];
+const steps = [
+  ['Choisis ton parcours', 'Un parcours complet ou un cours à la carte, selon ton niveau et ton objectif.'],
+  ['Réserve ta place', 'Liste d’attente par WhatsApp, puis paiement Mobile Money ou carte à l’ouverture.'],
+  ['Apprends en pratiquant', 'Vidéos courtes, exercices tirés de vrais projets et fiches à télécharger.'],
+  ['Repars avec un projet', 'Chaque cours se termine par un travail fini, prêt pour ton portfolio.']
+];
+const FAQ = [
+  ['Quand les cours ouvrent-ils ?', 'Les vidéos sont en cours de tournage. Des leçons d’aperçu sont déjà en ligne gratuitement. Rejoins la liste d’attente sur WhatsApp : tu seras prévenu(e) en premier, avec un tarif de lancement.'],
+  ['Je débute complètement, c’est pour moi ?', 'Oui. Chaque cours affiche son niveau (débutant, intermédiaire ou avancé) et ses prérequis. « Les fondamentaux du design graphique » part de zéro.'],
+  ['Comment payer ?', 'À l’ouverture, le paiement se fait en ligne par Mobile Money (Orange, MTN, Moov, Wave) ou par carte. L’accès au cours s’ouvre aussitôt dans ton espace élève.'],
+  ['En ligne ou à Abidjan ?', 'Les deux. La plupart des cours sont en ligne, d’autres se suivent en présentiel à Abidjan ou en atelier. Le format est indiqué sur chaque cours.'],
+  ['De quel matériel ai-je besoin ?', 'Un ordinateur et les logiciels Adobe indiqués sur la fiche du cours (Photoshop, Illustrator…). La version d’essai suffit pour commencer.'],
+  ['Une formation pour mon équipe ?', 'C’est possible : écris-moi sur WhatsApp pour une formation sur mesure, pour ton équipe ou ton entreprise.']
+];
+const ld = [
+  { '@type': 'ItemList', name: 'Formations Dak Studio School', itemListElement: COURSES.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site}/ecole/cours/${c.slug}`, name: c.title })) },
+  { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+];
+---
+<School title="Accueil" heroDark jsonld={ld}>
+  <!-- bandeau -->
+  <section class="s-hero">
+    <div class="wrap">
+      <div class="s-hero-grid">
+        <div class="s-hero-copy">
+          <span class="eyebrow" data-reveal>Dak Studio School · en ligne et à Abidjan</span>
+          <h1 class="s-h1" data-lines><span class="line-mask"><span>Apprends le design</span></span><span class="line-mask"><span>sur de <em>vrais projets.</em></span></span></h1>
+          <p class="s-lead" data-reveal=".2">Des cours de design graphique créés par {SITE.name}, directeur artistique à Abidjan. Identité de marque, affiches, réseaux sociaux, retouche et packaging, du niveau débutant à avancé.</p>
+          <div class="s-ctas" data-reveal=".3">
+            <a class="s-btn s-btn-accent" href="/ecole/formations">Voir les formations <span class="arr">→</span></a>
+            <a class="s-btn s-btn-ghost" href="#lecon">Regarder une leçon gratuite</a>
+          </div>
+          <div class="s-proof" data-reveal=".4"><img src="/images/davy-480.webp" alt="" width="40" height="40" /><span>Par <b>Davy Aymard Kouassi</b>, plus de 6 ans de projets pour Budweiser, TotalEnergies, Yango…</span></div>
+        </div>
+        <div class="s-stack" aria-hidden="true">
+          <figure class="f1" data-speed=".12"><img src={img('posters-fwc-2026')} alt="" fetchpriority="high" /><figcaption>Affiches</figcaption></figure>
+          <figure class="f2" data-speed=".22"><img src={img('chapn-brand')} alt="" /><figcaption>Brand identity</figcaption></figure>
+          <figure class="f3" data-speed=".32"><img src={img('budweiser')} alt="" /><figcaption>Réseaux sociaux</figcaption></figure>
+          <a class="s-play" href="#lecon" tabindex="-1"><span>▶</span>Leçon gratuite · 2 min</a>
+        </div>
+      </div>
+      <div class="s-facts">
+        <div><b data-countup={TRACKS.length}>{TRACKS.length}</b><span>parcours métier</span></div>
+        <div><b data-countup={COURSES.length}>{COURSES.length}</b><span>cours, du débutant à l’avancé</span></div>
+        <div><b data-countup={totalLessons}>{totalLessons}</b><span>leçons</span></div>
+        <div><b><span data-countup={totalHours}>{totalHours}</span> h</b><span>de contenu</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- marques -->
+  <div class="s-brands">
+    <span>Les marques sur lesquelles Davy a travaillé</span>
+    <div class="marquee"><div class="marquee-track">{[...CLIENTS, ...CLIENTS].map((c) => <span>{c}</span>)}</div></div>
+  </div>
+
+  <!-- l'école -->
+  <section class="s-sec wrap">
+    <div class="s-intro">
+      <div class="s-intro-l">
+        <span class="eyebrow">L’école</span>
+        <h2 class="s-h2" data-reveal>Une école de designers, <em>pas de théorie</em> pour la théorie.</h2>
+        <p class="s-lead" data-reveal=".1">Tout ce qu’on apprend ici sort de projets réels : des affiches, des identités et des campagnes livrées à de vraies marques. Tu apprends la méthode, les outils et les réflexes du métier, puis tu les appliques sur ton propre projet.</p>
+        <div data-reveal=".2"><a class="s-btn s-btn-dark" href="/ecole/formations">Explorer les cours <span class="arr">→</span></a></div>
+      </div>
+      <ul class="s-teach">
+        {TOPICS.map((t, i) => {
+          const n = COURSES.filter((c) => c.topic === t).length;
+          return <li data-reveal><span class="n">{String(i + 1).padStart(2, '0')}</span><div><b>{t === 'Brand' ? 'Identité de marque' : t === 'Design' ? 'Design graphique' : t === 'Retouche' ? 'Retouche & photomontage' : t}</b><p>{TOPIC_TEXT[t]}</p></div><a class="c" href={`/ecole/formations?topic=${encodeURIComponent(t)}`}>{n} cours →</a></li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- parcours -->
+  <section id="parcours" class="s-sec s-soft">
+    <div class="wrap">
+      <div class="s-head">
+        <div><span class="eyebrow">Les parcours</span><h2 class="s-h2">Trois parcours pour <em>devenir pro.</em></h2></div>
+        <p class="s-lead" style="max-width:420px">Des cours qui s’enchaînent dans le bon ordre, du niveau débutant à avancé, vers un métier précis.</p>
+      </div>
+      <div class="s-tracks">
+        {TRACKS.map((t, i) => {
+          const cs = t.courses.map(courseBySlug);
+          return (
+            <article class="s-track" data-reveal={i * 0.08}>
+              <a class="s-track-vis" href={`/ecole/parcours/${t.slug}`} tabindex="-1" aria-hidden="true"><img src={t.img} alt="" loading="lazy" /><span class="num">Parcours {String(i + 1).padStart(2, '0')}</span></a>
+              <div class="s-track-body">
+                <h3>{t.title}</h3>
+                <p>{t.tagline}</p>
+                <div class="s-tags"><span>{cs.length} cours</span><span>{cs.reduce((n, c) => n + hours(c.duration), 0)} h</span><span>{cs[0].level} → {cs[cs.length - 1].level}</span></div>
+                <ul class="s-checks">{cs.map((c) => <li>{c.title}</li>)}</ul>
+                <a class="s-btn s-btn-dark" href={`/ecole/parcours/${t.slug}`}>Découvrir le parcours <span class="arr">→</span></a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- formats -->
+  <section class="s-sec s-dark">
+    <div class="wrap">
+      <div class="s-head">
+        <div><span class="eyebrow">Les formats</span><h2 class="s-h2">Apprends <em>comme tu veux.</em></h2></div>
+        <p class="s-lead" style="max-width:420px">En ligne depuis chez toi, en salle à Abidjan ou en atelier sur un vrai brief.</p>
+      </div>
+      <div class="s-formats">
+        {FORMATS.map((f) => (
+          <div data-reveal>
+            <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={f.ico} /></span>
+            <h3>{f.k}</h3>
+            <p>{f.d}</p>
+            <span class="c">{f.t} · {COURSES.filter((c) => c.format === f.k).length} cours</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- leçon gratuite -->
+  <section id="lecon" class="s-sec wrap" style="scroll-margin-top:60px">
+    <div class="s-free">
+      <div class="s-video" data-reveal>
+        <video controls preload="none" playsinline poster="/videos/lecon-01-bon-visuel.jpg" src="/videos/lecon-01-bon-visuel.mp4"></video>
+      </div>
+      <div class="s-free-copy">
+        <span class="eyebrow">Leçon gratuite</span>
+        <h2 class="s-h2" data-reveal>Ce qui fait <em>un bon visuel.</em></h2>
+        <p class="s-lead" data-reveal=".1">La toute première leçon du cours « Les fondamentaux du design graphique ». Regarde-la en entier, sans inscription : c’est le ton de toutes les vidéos de l’école.</p>
+        <dl><dt>Cours</dt><dd>Les fondamentaux du design graphique</dd><dt>Niveau</dt><dd>Débutant</dd><dt>Durée</dt><dd>2 min 39</dd></dl>
+        <div><a class="s-btn s-btn-dark" href="/ecole/cours/fondamentaux-design-graphique">Voir le programme du cours <span class="arr">→</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- méthode -->
+  <section class="s-sec s-soft">
+    <div class="wrap">
+      <div class="s-head"><div><span class="eyebrow">Comment ça marche</span><h2 class="s-h2">Quatre étapes, <em>un vrai résultat.</em></h2></div></div>
+      <div class="s-steps">{steps.map(([t, d], i) => <div data-reveal={i * 0.06}><span class="n">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></div>)}</div>
+    </div>
+  </section>
+
+  <!-- formateur -->
+  <section id="formateur" class="s-sec wrap" style="scroll-margin-top:60px">
+    <div class="s-trainer">
+      <div class="s-trainer-pic"><img src="/images/davy.webp" alt="Davy Aymard Kouassi" loading="lazy" data-parallax="-8" /><span>Ton formateur</span></div>
+      <div class="s-trainer-copy">
+        <span class="eyebrow">Le formateur</span>
+        <blockquote data-reveal>« J’enseigne ce que je fais chaque semaine pour des marques : la méthode, les outils, et surtout les réflexes qui font gagner du temps. »</blockquote>
+        <div class="who"><b>{SITE.name}</b><span class="muted">{SITE.role} · dak.graphiste, Abidjan</span></div>
+        <div class="s-mini-figs">
+          <div><b>6+</b><span>ans de métier</span></div>
+          <div><b>{CLIENTS.length}</b><span>marques accompagnées</span></div>
+          <div><b>{COURSES.length}</b><span>cours conçus</span></div>
+        </div>
+        <div class="s-ctas"><a class="s-btn s-btn-line" href="/projets">Voir ses projets ↗</a><a class="s-btn s-btn-line" href="/a-propos">Son parcours</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- catalogue -->
+  <section class="s-sec wrap">
+    <div class="s-head">
+      <div><span class="eyebrow">Les cours</span><h2 class="s-h2">Commence <em>par un cours.</em></h2></div>
+      <a class="s-btn s-btn-line" href="/ecole/formations">Tous les cours ({COURSES.length}) <span class="arr">→</span></a>
+    </div>
+    <div class="cgrid">{COURSES.filter((c) => c.level !== 'Avancé').slice(0, 6).map((c) => <CourseCard c={c} />)}</div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="s-sec wrap" style="scroll-margin-top:60px">
+    <div class="s-faq-grid">
+      <div><span class="eyebrow">Questions fréquentes</span><h2 class="s-h2">Tu te poses <em>une question ?</em></h2><p class="s-lead">Écris-moi sur WhatsApp, je réponds moi-même.</p><div><a class="s-btn s-btn-dark" href={`${SITE.whatsapp}?text=${encodeURIComponent('Bonjour Dak, j’ai une question sur Dak Studio School.')}`} target="_blank" rel="noopener noreferrer">Poser ma question</a></div></div>
+      <div class="s-faq">{FAQ.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <!-- appel final -->
+  <section class="wrap" style="padding-bottom:clamp(64px,8vw,120px)">
+    <div class="s-final" data-reveal>
+      <div><h2 class="s-h2">Les inscriptions ouvrent <em>bientôt.</em></h2><p>Rejoins la liste d’attente : tu seras prévenu(e) en premier, avec un tarif de lancement réservé aux premiers inscrits.</p></div>
+      <a class="s-btn s-btn-accent" href={waitlist} target="_blank" rel="noopener noreferrer">Rejoindre la liste d’attente <span class="arr">→</span></a>
+    </div>
+  </section>
+</School>

@@ -1,6 +1,6 @@
 ---
 // Accueil « studio + école » : énergie, parallaxe, diagonales.
-// Deux portes d'entrée : « Je veux un visuel » (projets) et « Je veux apprendre » (académie).
+// Deux portes d'entrée : « Je veux un visuel » (projets) et « Je veux apprendre » (aperçu de Dak Studio School, site de l'école sous /ecole).
 import Base from '../layouts/Base.astro';
 import { PROJECTS, CLIENTS, SELECTION, srcset, sm, tagline, type Project } from '../data/site';
 import { COURSES, TRACKS, courseBySlug, lessonCount, LEVEL_DOTS } from '../data/academy';
@@ -23,8 +23,6 @@ const FLOAT: [string, number, number, number, number, number][] = [
 // projets en défilement horizontal
 const reel = SELECTION.slice(0, 7);
 
-// leçons gratuites prêtes (vidéo disponible, accès libre)
-const free = COURSES.flatMap((c) => c.modules.flatMap((m) => m.lessons.filter((l) => l.free && l.ready && l.videoSrc && !/krok|brand-01/i.test(l.videoSrc)).map((l) => ({ ...l, course: c }))));
 const totalLessons = COURSES.reduce((n, c) => n + lessonCount(c), 0);
 
 const bandA = ['Identité visuelle', 'Affiches', 'Campagnes 360', 'Réseaux sociaux', 'Retouche', 'Direction artistique'];
@@ -80,38 +78,20 @@ const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos 
     </div>
   </section>
 
-  <!-- ===== Académie : bloc orange en biais ===== -->
+  <!-- ===== Dak Studio School : l'école a son propre site, ici un aperçu ===== -->
   <section class="aca" id="academie" aria-labelledby="t-aca">
     <div class="wrap">
       <div class="aca-head">
-        <h2 id="t-aca" class="aca-title" data-lines><span class="line-mask"><span>L’Académie</span></span><span class="line-mask"><span>Dak.</span></span></h2>
+        <h2 id="t-aca" class="aca-title" data-lines><span class="line-mask"><span>Dak Studio</span></span><span class="line-mask"><span>School.</span></span></h2>
         <div class="aca-intro" data-reveal>
-          <p>Le design graphique appris auprès d’un directeur artistique en activité, avec de vrais projets clients comme exemples. Ouvert à tous, du premier logo à la direction artistique.</p>
+          <p>Mon école de design graphique, ouverte à tous : des cours en ligne et à Abidjan, construits à partir de vrais projets clients. Du premier logo à la direction artistique.</p>
           <ul class="aca-kpis"><li><b>{TRACKS.length}</b> parcours</li><li><b>{COURSES.length}</b> cours</li><li><b>{totalLessons}</b> leçons</li></ul>
         </div>
       </div>
 
-      {free.length > 0 && (
-        <div class="free">
-          <p class="free-label" data-reveal><span>Gratuit</span> Regarde maintenant, sans inscription</p>
-          <div class="free-grid">
-            {free.map((l, i) => (
-              <figure class="free-card" data-reveal={String(i * 0.1)} data-straighten style={`--r:${i % 2 ? 3 : -3}deg`}>
-                <video src={l.videoSrc} poster={l.poster} controls playsinline preload="none" aria-label={`Leçon gratuite : ${l.title}`}></video>
-                <figcaption><b>{l.title}</b><span>{l.course.title} · {l.duration}</span></figcaption>
-              </figure>
-            ))}
-            <div class="free-side" data-reveal=".15">
-              <p>Une vraie leçon, en entier, pour découvrir ma façon d’enseigner : des exemples tirés de projets clients, expliqués simplement.</p>
-              <a class="btn btn-fg" href={`/formations/${free[0].course.slug}`}>Voir le cours complet</a>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div class="tracks">
         {TRACKS.map((t, i) => (
-          <a class="track" href={`/formations/parcours/${t.slug}`} data-straighten style={`--r:${[-4, 3, -2][i % 3]}deg`}>
+          <a class="track" href={`/ecole/parcours/${t.slug}`} data-straighten style={`--r:${[-4, 3, -2][i % 3]}deg`}>
             <div class="track-img"><img src={sm(t.img)} srcset={srcset(t.img)} sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy" /></div>
             <div class="track-txt">
               <span class="track-n">Parcours {n2(i + 1)}</span>
@@ -123,7 +103,7 @@ const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos 
           </a>
         ))}
       </div>
-      <div class="aca-cta" data-reveal><a class="btn btn-fg" href="/formations">Toutes les formations</a><a class="btn aca-line" href="/espace-eleve">Espace élève</a></div>
+      <div class="aca-cta" data-reveal><a class="btn btn-fg" href="/ecole">Visiter l’école →</a><a class="btn aca-line" href="/ecole#lecon">Leçon gratuite</a><a class="btn aca-line" href="/espace-eleve">Espace élève</a></div>
     </div>
   </section>
 
@@ -145,7 +125,7 @@ const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos 
   <!-- ===== Double appel final, coupé en diagonale ===== -->
   <section class="split" aria-label="Commencer">
     <a class="split-a" href="/contact"><small>Pour les marques</small><b>Démarrer<br />un projet</b><span>→</span></a>
-    <a class="split-b" href="/formations"><small>Pour les élèves</small><b>Rejoindre<br />l’académie</b><span>→</span></a>
+    <a class="split-b" href="/ecole"><small>Pour les élèves</small><b>Dak Studio<br />School</b><span>→</span></a>
   </section>
 </Base>
 
@@ -225,15 +205,6 @@ const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos 
   .aca-intro p { margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.4; font-weight: 500; }
   .aca-kpis { display: flex; gap: 28px; list-style: none; margin: 22px 0 0; padding: 0; font-size: 14px; font-weight: 600; }
   .aca-kpis b { display: block; font-size: 44px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
-  .free { margin-top: 80px; }
-  .free-label { margin: 0 0 18px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; }
-  .free-label span { padding: 5px 10px; border-radius: 4px; background: #0B0B0B; color: #FFFFFF; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-  .free-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; align-items: center; }
-  .free-side p { margin: 0 0 22px; font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
-  .free-card { margin: 0; background: #0B0B0B; color: #FFFFFF; border-radius: 8px; overflow: hidden; transform: rotate(var(--r)); box-shadow: 0 40px 80px -40px rgba(0,0,0,.6); }
-  .free-card video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
-  .free-card figcaption { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px 16px; }
-  .free-card b { font-size: 20px; letter-spacing: -0.03em; } .free-card span { font-size: 13px; color: rgba(255,255,255,.6); }
   .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 90px; }
   .track { display: flex; flex-direction: column; background: #FFFFFF; color: #0B0B0B; border-radius: 8px; overflow: hidden; transform: rotate(var(--r)); box-shadow: 0 30px 60px -36px rgba(0,0,0,.5); transition: box-shadow .4s; }
   .track:hover { box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
@@ -254,7 +225,7 @@ const bandB = ['Apprends le design', 'Cours gratuits', 'Parcours pro', 'Vidéos 
   .aca .btn-fg { background: #0B0B0B; color: #FFFFFF; } .aca .btn-fg:hover { background: #FFFFFF; color: #0B0B0B; }
   @media (max-width: 960px) {
     .aca { padding: 120px 0 130px; clip-path: polygon(0 40px, 100% 0, 100% calc(100% - 40px), 0 100%); }
-    .aca-head, .free-grid, .tracks { grid-template-columns: 1fr; }
+    .aca-head, .tracks { grid-template-columns: 1fr; }
   }
 
   /* ---------- à propos ---------- */

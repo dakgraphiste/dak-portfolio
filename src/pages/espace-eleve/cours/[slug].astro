@@ -34,7 +34,7 @@ const pct = Math.round((lessons.filter((l) => done.has(l.key)).length / lessons.
 const notes = canWatch ? courseNotes(c.slug) : null;
 const lessonHtml = notes?.lessons.get(lesson.key) || '';
 const projectHtml = hasAccess && !next ? notes?.project || '' : '';
-const buy = c.status === 'ouvert' && c.priceFcfa ? `/espace-eleve/acheter?item=course:${c.slug}` : `/formations/${c.slug}`;
+const buy = c.status === 'ouvert' && c.priceFcfa ? `/espace-eleve/acheter?item=course:${c.slug}` : `/ecole/cours/${c.slug}`;
 ---
 <Portal title={c.title} user={user} admin={admin}>
   <section class="wrap pplayer">
