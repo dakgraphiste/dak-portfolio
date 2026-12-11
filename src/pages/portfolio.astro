@@ -1,0 +1,81 @@
+---
+// Portfolio 2026 en livre feuilletable
+import Base from '../layouts/Base.astro';
+import { PORTFOLIO } from '../data/portfolio';
+const n2 = (i: number) => String(i).padStart(2, '0');
+const slides = Array.from({ length: PORTFOLIO.pages }, (_, i) => i + 1);
+---
+<Base title="Portfolio 2026 — à feuilleter" description="Le portfolio 2026 de Davy Aymard Kouassi (dak.graphiste) à feuilleter en ligne : identité visuelle, réseaux sociaux, campagnes, packaging et affiches." image="/portfolio/p01.webp">
+  <section class="wrap rd-head">
+    <p class="rd-kick" data-reveal>Davy Aymard Kouassi · {PORTFOLIO.pages} planches</p>
+    <h1 data-lines><span class="line-mask"><span>Portfolio 2026.</span></span></h1>
+    <p class="rd-sub" data-reveal=".15">Feuillette-le comme un livre : clique ou fais glisser le coin des pages, ou utilise les flèches du clavier.</p>
+  </section>
+
+  <section class="rd" data-reader data-pages={PORTFOLIO.pages} aria-label="Lecteur du portfolio">
+    <div class="wrap">
+      <nav class="rd-chaps" aria-label="Chapitres">
+        {PORTFOLIO.chapters.map((c, i) => <button type="button" data-goto={c.page} aria-current={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+      </nav>
+      <div class="rd-stage" data-stage>
+        <noscript><img src="/portfolio/p01.webp" alt="Couverture du portfolio" /></noscript>
+      </div>
+      <div class="rd-bar">
+        <button type="button" class="rd-btn" data-prev aria-label="Page précédente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <span class="rd-count" data-count aria-live="polite">01 / {n2(PORTFOLIO.pages)}</span>
+        <button type="button" class="rd-btn" data-next aria-label="Page suivante"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        <span class="rd-sep" aria-hidden="true"></span>
+        <button type="button" class="rd-btn" data-full aria-label="Plein écran"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+        <a class="rd-pdf" href={PORTFOLIO.pdf} target="_blank" rel="noopener noreferrer">Version PDF ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap rd-grid-sec" aria-labelledby="t-all">
+    <h2 id="t-all">Toutes les planches.</h2>
+    <div class="rd-grid">
+      {slides.map((i) => <button type="button" data-thumb={i} aria-label={`Aller à la planche ${i}`}><img src={`/portfolio/p${n2(i)}-t.webp`} alt="" loading="lazy" width="320" height="181" /><span>{n2(i)}</span></button>)}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/reader';
+</script>
+
+<style is:global>
+  .rd-head { padding-top: clamp(110px, 12vw, 150px); padding-bottom: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .rd-kick { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .rd-head h1 { margin: 0; font-size: clamp(48px, 7vw, 96px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .rd-sub { margin: 0; max-width: 560px; font-size: clamp(17px, 1.5vw, 20px); color: var(--muted); }
+  .rd { background: var(--bg-2); padding: 28px 0 40px; }
+  .rd:fullscreen { display: flex; align-items: center; justify-content: center; padding: 20px 0; background: #111; }
+  .rd:fullscreen .rd-chaps { display: none; }
+  .rd:fullscreen .rd-count, .rd:fullscreen .rd-pdf { color: #F5F5F7; }
+  .rd:fullscreen > .wrap { width: 100%; max-width: none; }
+  .rd-chaps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .rd-chaps button { padding: 8px 16px; border-radius: 980px; border: 0; background: var(--bg); color: var(--fg); font: 500 14px var(--font-body); cursor: pointer; transition: background-color .25s, color .25s; }
+  .rd-chaps button:hover { background: var(--line); }
+  .rd-chaps button[aria-current="true"] { background: var(--fg); color: var(--bg); }
+  .rd-stage { display: flex; justify-content: center; min-height: 200px; }
+  .rd-book { filter: drop-shadow(0 30px 40px rgba(0,0,0,.18)); }
+  .rd-page { background: #fff; overflow: hidden; }
+  .rd-page img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .rd-bar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 24px; }
+  .rd-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 1px var(--line); transition: background-color .25s, color .25s, opacity .25s; }
+  .rd-btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+  .rd-btn:disabled { opacity: .35; cursor: default; }
+  .rd-count { min-width: 76px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rd-sep { width: 1px; height: 24px; background: var(--line); }
+  .rd-pdf { font-size: 14px; font-weight: 500; color: var(--accent-text); white-space: nowrap; }
+  .rd-pdf:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rd-grid-sec { padding-top: clamp(64px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 100px); }
+  .rd-grid-sec h2 { margin: 0 0 28px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; letter-spacing: -0.045em; text-align: center; }
+  .rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px; }
+  .rd-grid button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-align: left; font: 500 13px var(--font-body); }
+  .rd-grid img { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); transition: transform .4s var(--ease), box-shadow .3s; }
+  .rd-grid button:hover img { transform: translateY(-3px); }
+  .rd-grid button[aria-current="true"] img { box-shadow: 0 0 0 2px var(--accent); }
+  .rd-grid span { color: var(--muted); }
+  body:has(.rd) .dec-bar { display: none; }
+</style>

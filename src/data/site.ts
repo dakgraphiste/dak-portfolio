@@ -35,6 +35,7 @@ export const srcset = (src: string) => `${sm(src)} 480w, ${src} 1600w`;
 
 export const NAV = [
   { href: '/projets', label: 'Projets' },
+  { href: '/portfolio', label: 'Portfolio' },
   { href: '/a-propos', label: 'À propos' },
   { href: '/ecole', label: 'École' },
   { href: '/contact', label: 'Contact' }
