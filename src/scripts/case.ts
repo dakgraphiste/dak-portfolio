@@ -169,3 +169,6 @@ document.querySelectorAll<HTMLElement>('[data-compare]').forEach((box) => {
     .to(o, { v: 18, duration: 1.1, ease: 'power2.inOut', onUpdate: () => set(o.v) })
     .to(o, { v: 50, duration: 0.8, ease: 'power2.inOut', onUpdate: () => set(o.v) });
 });
+
+/* ---- packaging 3D : chargé seulement si la page en a un (three.js est lourd) ---- */
+if (document.querySelector('[data-fold]')) import('./fold3d');

@@ -70,6 +70,7 @@ export type Project = {
   compare?: { before: string; after: string }; // retouche : curseur avant / après
   slides?: { src: string; caption: string }[]; // extraits du dossier Behance (images 16:9 + légende)
   secret?: [string, string][]; // note « Top secret » du dossier : infos propres au projet
+  fold?: { texture: string; caption: string }; // packaging : le patron se replie en carton 3D (src/data/<slug>-dieline.json)
 };
 
 const DA = 'Direction artistique & design graphique';
@@ -159,6 +160,17 @@ const PORTFOLIO: Project[] = [
     brief: "À l'occasion de Pâques, nous avons géré la communication autour de l'évènement culturel Pakinou : teasers, KV pour 12 m² et autres supports, pour promouvoir l'évènement.",
     concept: "« Lève-toi et danse. Aujourd'hui ça va chauffer. »" }),
   // Packaging & Product Design
+  make({ slug: 'ninnin', title: 'NinNin Douceurs — Packaging', client: 'NinNin Douceurs (Pause Gourmande)', category: 'Packaging', categoryLabel: 'Packaging', deliverables: 'Carton présentoir x50, patron (dieline), fichier print', image: 'ninnin', year: '2026',
+    gallery: [img('ninnin')],
+    slides: [
+      { src: img('ninnin-patron'), caption: 'Le patron (dieline) : carton de 22 × 10 × 10 cm, dessus détachable en présentoir.' },
+      { src: img('ninnin-face'), caption: 'Le carton imprimé, face avant.' },
+      { src: img('ninnin-dos'), caption: 'Face arrière : distributeur, contacts, code-barres et poids net.' },
+      { src: img('ninnin-cotes'), caption: 'Le côté (mentions en français, anglais, espagnol et arabe) et le dessus avec sa découpe présentoir.' },
+    ],
+    fold: { texture: '/packaging/ninnin/tex.webp', caption: 'Le patron imprimé se replie en carton : glisse sur la frise ou fais tourner la boîte.' },
+    brief: "NinNin Douceurs lance ses barres d'arachides caramélisées, fabriquées en Côte d'Ivoire : 50 barres de 20 g vendues en boîte présentoir, en boutique comme au comptoir.",
+    concept: "Un jaune caramel qui se voit de loin, le logo NinNin en rose, les barres et les arachides en gros plan. Le dessus se détache en présentoir (découpe ronde pour la prise en main), et toutes les mentions tiennent sur les côtés en quatre langues.", conceptLabel: 'La mission' }),
   make({ slug: 'trajolou', title: 'Trajolou — Packaging', client: 'Trajolou', category: 'Packaging', categoryLabel: 'Packaging', deliverables: 'Packaging de la nouvelle gamme de poupées', image: 'trajolou', gallery: [img('trajolou'), img('trajolou-ecran')], year: '2025',
     brief: "Trajolou, marque de poupées locale : le compagnon idéal pour les petites filles qui veulent des poupées aux codes internationaux, dans le respect de la culture africaine.",
     concept: "Création du packaging de la nouvelle gamme de poupées Trajolou, en restant dans l'univers des petites filles.", conceptLabel: 'La mission' }),
@@ -418,7 +430,7 @@ const SECRET: Record<string, [string, string][]> = {
 // Ordre d'affichage : grandes marques et projets d'agence d'abord
 const ORDER = ['dydy-yeman-casino-de-paris', 'budweiser', 'totalenergies-rentree', 'la-vache-qui-rit', 'yango', 'fanmilk', 'totalenergies-pakinou', 'mitsubishi-destinator', 'bonnet-rouge',
   'air-elegance-can', 'totalenergies-quartz', 'bavaria-smalt', 'superclean', 'bonnet-rouge-fetes', 'chapn', 'orika', 'lumora', 'pakinou', 'pakinou-campagne',
-  'danone', 'trajolou', 'abodjama', 'bronze', 'sante-afrique', 'couvertures-de-livres', 'posters-coupe-du-monde-2026', 'posters-can-2025', 'arsenal-man-city', 'posters-football', 'fantastik-creol', 'fete-independance', 'delices-africains', 'retouche-avant-apres'];
+  'danone', 'ninnin', 'trajolou', 'abodjama', 'bronze', 'sante-afrique', 'couvertures-de-livres', 'posters-coupe-du-monde-2026', 'posters-can-2025', 'arsenal-man-city', 'posters-football', 'fantastik-creol', 'fete-independance', 'delices-africains', 'retouche-avant-apres'];
 const rank = (s: string) => { const i = ORDER.indexOf(s); return i < 0 ? 999 : i; };
 export const PROJECTS: Project[] = [...PORTFOLIO, ...BEHANCE].map((p) => ({ ...p, ...STAGE[p.slug], secret: SECRET[p.slug] })).sort((a, b) => rank(a.slug) - rank(b.slug));
 export const isAgency = (p: Project) => /agence/i.test(p.role);
@@ -431,7 +443,7 @@ export const CLIENTS = ['Budweiser', 'TotalEnergies', 'La Vache qui rit', 'Yango
 // Les formations sont dans src/data/academy.ts
 
 /** Sélection : les projets les plus forts, présentés en grand (accueil + page Projets). Les autres vont dans les archives. */
-export const SELECTION = ['dydy-yeman-casino-de-paris', 'budweiser', 'chapn', 'arsenal-man-city', 'totalenergies-rentree', 'orika',
+export const SELECTION = ['dydy-yeman-casino-de-paris', 'budweiser', 'ninnin', 'chapn', 'arsenal-man-city', 'totalenergies-rentree', 'orika',
   'la-vache-qui-rit', 'yango', 'lumora', 'mitsubishi-destinator', 'posters-can-2025', 'fanmilk']
   .map((s) => PROJECTS.find((p) => p.slug === s)!).filter(Boolean);
 
@@ -449,6 +461,7 @@ const TAGLINES: Record<string, string> = {
   'mitsubishi-destinator': 'Des key visuals pour un SUV taillé pour la route.',
   'posters-can-2025': 'Une série de posters pour vivre la CAN.',
   'fanmilk': 'Du contenu frais pour trois pays.',
+  'ninnin': 'Du patron au carton, en 3D.',
 };
 /** Phrase courte d'un projet (sinon : type de projet). */
 export const tagline = (p: Project) => TAGLINES[p.slug] || p.categoryLabel;

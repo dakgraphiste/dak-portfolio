@@ -66,6 +66,21 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
         </div>
       </section>
 
+      {p.fold && (
+        <section class="wrap pp-sec">
+          <h2 class="pp-h2">Du patron au carton.</h2>
+          <div class="fold" data-fold={p.fold.texture}>
+            <div class="fold-canvas" data-fold-canvas aria-label={`${p.title} : le patron se replie en carton, en 3D`} role="img"></div>
+            <div class="fold-bar">
+              <button type="button" class="fold-play" data-fold-play aria-label="Pause"><span></span></button>
+              <input type="range" min="0" max="1000" value="0" data-fold-range aria-label="Avancement du pliage" />
+              <span class="fold-lbl"><span>Patron</span><span>Carton</span></span>
+            </div>
+          </div>
+          <p class="pp-cap">{p.fold.caption}</p>
+        </section>
+      )}
+
       {p.video && (
         <section class="wrap pp-sec">
           <video class="pp-video" controls playsinline preload="none" poster={p.video.poster} src={p.video.src} aria-label={`${p.title} : film de l'étude de cas`}></video>
@@ -137,6 +152,19 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
   .pp-blk h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
   .pp-blk p { margin: 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -0.02em; }
   @media (max-width: 760px) { .pp-blk { grid-template-columns: 1fr; gap: 10px; } }
+  .fold { position: relative; border-radius: 22px; background: radial-gradient(120% 90% at 50% 30%, #FFFFFF 0%, var(--bg-2) 70%); overflow: hidden; }
+  .fold-canvas { height: clamp(380px, 58vw, 680px); cursor: grab; touch-action: pan-y; }
+  .fold-canvas:active { cursor: grabbing; }
+  .fold-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+  .fold-bar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center;
+    padding: 10px 16px 8px 10px; border-radius: 980px; background: rgba(255,255,255,.78); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .fold-play { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--fg); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
+  .fold-play span { width: 12px; height: 14px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+  .fold-play[data-state="play"] span { width: 0; height: 0; border: 0; border-left: 12px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+  .fold-bar input { width: 100%; accent-color: var(--accent); margin: 0; }
+  .fold-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  [data-theme="dark"] .fold { background: radial-gradient(120% 90% at 50% 30%, #2a2a2d 0%, #111 70%); }
+  [data-theme="dark"] .fold-bar { background: rgba(30,30,32,.78); }
   .pp-video { width: 100%; border-radius: 22px; background: #000; display: block; }
   .pp-cap { margin: 10px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
   .pp-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; margin-top: 32px; }
