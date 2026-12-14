@@ -217,6 +217,39 @@ document.querySelectorAll<HTMLElement>('[data-filter-scope]').forEach((scope) =>
   }
 }
 
+/* ---------- page Projets : catalogue filtrable par catégorie (+ « voir plus ») ---------- */
+{
+  const root = document.querySelector<HTMLElement>('[data-catalogue]');
+  if (root) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-cat]')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const more = root.querySelector<HTMLButtonElement>('[data-more]');
+    const LIMIT = Number(root.dataset.limit || 12);
+    let cat = 'tous', open = false;
+    const apply = (scroll = false) => {
+      const list = cards.filter((c) => cat === 'tous' || c.dataset.cat === cat);
+      const cut = cat === 'tous' && !open ? LIMIT : Infinity;
+      cards.forEach((c) => { c.hidden = true; c.classList.remove('is-in'); });
+      list.forEach((c, i) => { if (i < cut) { c.hidden = false; requestAnimationFrame(() => c.classList.add('is-in')); } });
+      if (more) { more.hidden = list.length <= cut; more.textContent = `Voir les ${list.length - LIMIT} autres projets`; }
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+      if (scroll) { const y = root.getBoundingClientRect().top + scrollY - 40; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); }
+      ScrollTrigger.refresh();
+    };
+    chips.forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.filter!; open = false; apply(root.getBoundingClientRect().top < 0);
+      history.replaceState(null, '', cat === 'tous' ? location.pathname : `#${cat}`);
+    }));
+    more?.addEventListener('click', () => { open = true; apply(); });
+    document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault(); cat = a.dataset.jump!; open = false; apply(true);
+      history.replaceState(null, '', `#${cat}`);
+    }));
+    const h = location.hash.slice(1);
+    if (chips.some((b) => b.dataset.filter === h)) { cat = h; apply(true); } else apply();
+  }
+}
+
 /* ---------- compteurs qui défilent jusqu'à leur valeur ---------- */
 document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
   const end = Number(el.dataset.countup || 0);

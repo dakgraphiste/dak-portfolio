@@ -1,24 +1,31 @@
 ---
-// Projets : la sélection en grandes tuiles, puis les archives en petites cartes.
+// Projets : 3 projets à la une, puis le catalogue complet filtrable par catégorie.
 import Base from '../../layouts/Base.astro';
-import { PROJECTS, SELECTION, srcset, sm, tagline } from '../../data/site';
-const picked = new Set(SELECTION.map((p) => p.slug));
-const archives = PROJECTS.filter((p) => !picked.has(p.slug));
+import { PROJECTS, SELECTION, CATEGORIES, srcset, sm, tagline } from '../../data/site';
+const featured = SELECTION.slice(0, 3);
 const short = (t: string) => t.replace(/^Posters — /, 'Posters ').replace(/ — .*$/, '');
+const slug = (c: string) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, '-');
+// catalogue : la sélection d'abord (dans son ordre), puis le reste
+const inSel = new Set(SELECTION.map((p) => p.slug));
+const all = [...SELECTION, ...PROJECTS.filter((p) => !inSel.has(p.slug))];
+const cats = CATEGORIES.map((c) => ({ label: c, key: slug(c), n: all.filter((p) => p.category === c).length })).filter((c) => c.n > 0);
 ---
 <Base title="Projets — identités visuelles, affiches, packaging" description="Projets de Davy Aymard Kouassi (Dak.graphiste) : identités visuelles, affiches, publicité, packaging, réseaux sociaux et retouche photo." image="/images/og/projets.jpg">
   <section class="wrap pj-head">
     <h1 data-lines><span class="line-mask"><span>Projets.</span></span></h1>
-    <p data-reveal=".15">Une sélection de campagnes, d’identités et d’affiches pour des marques locales et internationales.</p>
-    <nav class="pj-jump" data-reveal=".25" aria-label="Sections"><a href="#selection">Sélection ({SELECTION.length})</a><a href="#archives">Archives ({archives.length})</a></nav>
+    <p data-reveal=".15">{all.length} projets pour des marques locales et internationales : campagnes, identités, packaging, affiches.</p>
+    <nav class="pj-jump" data-reveal=".25" aria-label="Catégories">
+      {cats.map((c) => <a href={`#${c.key}`} data-jump={c.key}>{c.label}</a>)}
+    </nav>
   </section>
 
-  <section id="selection" class="pj-sel" aria-label="Sélection">
+  <section class="pj-sel" aria-labelledby="t-une">
     <div class="wrap">
+      <h2 id="t-une" class="pj-h2">À la une.</h2>
       <div class="tiles">
-        {SELECTION.map((p, i) => (
-          <a href={`/projets/${p.slug}`} class:list={['tile', { 'tile-wide': i % 3 === 0 }]} data-reveal={i % 3 === 2 ? '.08' : undefined}>
-            <span class="tile-img"><img src={p.cover} srcset={srcset(p.cover)} sizes={i % 3 === 0 ? '(max-width: 1240px) 100vw, 800px' : '(max-width: 860px) 100vw, 620px'} alt="" loading={i < 2 ? 'eager' : 'lazy'} /></span>
+        {featured.map((p, i) => (
+          <a href={`/projets/${p.slug}`} class:list={['tile', { 'tile-wide': i === 0 }]} data-reveal={i === 2 ? '.08' : undefined}>
+            <span class="tile-img"><img src={p.cover} srcset={srcset(p.cover)} sizes={i === 0 ? '(max-width: 1240px) 100vw, 800px' : '(max-width: 860px) 100vw, 620px'} alt="" loading={i < 2 ? 'eager' : 'lazy'} /></span>
             <span class="tile-txt"><small>{p.categoryLabel}{p.year && ` · ${p.year}`}</small><b>{short(p.title)}</b><span>{tagline(p)}</span><span class="more">Voir le projet</span></span>
           </a>
         ))}
@@ -26,17 +33,24 @@ const short = (t: string) => t.replace(/^Posters — /, 'Posters ').replace(/ �
     </div>
   </section>
 
-  <section class="wrap pj-arch" id="archives" aria-labelledby="t-arch">
-    <header class="pj-arch-head"><h2 id="t-arch">Archives.</h2><p>D’autres projets, plus courts, rangés ici.</p></header>
+  <section class="wrap pj-cat" id="catalogue" data-catalogue data-limit="12" aria-labelledby="t-cat">
+    <h2 id="t-cat" class="pj-h2">Tous les projets.</h2>
+    <header class="pj-cat-head">
+      <div class="pj-filters" role="toolbar" aria-label="Filtrer par catégorie">
+        <button type="button" data-filter="tous" aria-pressed="true">Tous <span>{all.length}</span></button>
+        {cats.map((c) => <button type="button" data-filter={c.key} aria-pressed="false">{c.label} <span>{c.n}</span></button>)}
+      </div>
+    </header>
     <div class="arch">
-      {archives.map((p) => (
-        <a class="arch-card" href={`/projets/${p.slug}`}>
+      {all.map((p, i) => (
+        <a class="arch-card is-in" href={`/projets/${p.slug}`} data-cat={slug(p.category)} hidden={i >= 12}>
           <span class="arch-img"><img src={sm(p.cover)} alt="" loading="lazy" /></span>
           <small>{p.categoryLabel}{p.year && ` · ${p.year}`}</small>
           <b>{short(p.title)}</b>
         </a>
       ))}
     </div>
+    <p class="pj-more"><button type="button" class="btn btn-line" data-more>Voir les {all.length - 12} autres projets</button></p>
   </section>
 </Base>
 
@@ -44,21 +58,31 @@ const short = (t: string) => t.replace(/^Posters — /, 'Posters ').replace(/ �
   .pj-head { padding-top: clamp(120px, 14vw, 170px); padding-bottom: 56px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
   .pj-head h1 { margin: 0; font-size: clamp(56px, 9vw, 120px); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
   .pj-head p { margin: 0; max-width: 560px; font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); }
-  .pj-jump { display: flex; gap: 8px; margin-top: 8px; }
+  .pj-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; max-width: 720px; }
   .pj-jump a { padding: 8px 16px; border-radius: 980px; background: var(--bg-2); font-size: 14px; font-weight: 500; }
   .pj-jump a:hover { background: var(--line); }
-  .pj-sel { background: var(--bg-2); padding: clamp(40px, 5vw, 64px) 0 clamp(80px, 10vw, 120px); }
+  .pj-h2 { margin: 0 0 28px; font-size: clamp(36px, 4.4vw, 56px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.05; }
+  .pj-sel { background: var(--bg-2); padding: clamp(56px, 7vw, 88px) 0 clamp(64px, 8vw, 100px); }
   .pj-sel .tile { background: var(--bg); }
-  .pj-arch { padding-top: clamp(80px, 10vw, 120px); padding-bottom: clamp(80px, 10vw, 120px); }
-  .pj-arch-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
-  .pj-arch-head h2 { margin: 0; font-size: clamp(36px, 4.4vw, 56px); font-weight: 600; letter-spacing: -0.045em; }
-  .pj-arch-head p { margin: 0; color: var(--muted); }
+  .pj-cat { padding-top: clamp(72px, 9vw, 112px); padding-bottom: clamp(80px, 10vw, 120px); scroll-margin-top: 60px; }
+  .pj-cat-head { position: sticky; top: 52px; z-index: 5; margin: -12px -20px 28px; padding: 12px 20px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+  .pj-filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -20px; padding: 0 20px; }
+  .pj-filters::-webkit-scrollbar { display: none; }
+  .pj-filters button { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 980px; background: var(--bg-2); color: var(--fg); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
+  .pj-filters button span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pj-filters button:hover { background: var(--line); }
+  .pj-filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .pj-filters button[aria-pressed="true"] span { color: color-mix(in srgb, var(--bg) 65%, transparent); }
   .arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 32px 20px; }
-  .arch-card { display: flex; flex-direction: column; gap: 4px; }
+  .arch-card { display: flex; flex-direction: column; gap: 4px; opacity: 0; transform: translateY(12px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .arch-card.is-in { opacity: 1; transform: none; }
+  .arch-card[hidden] { display: none; }
   .arch-img { display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--bg-2); margin-bottom: 10px; }
   .arch-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
   .arch-card:hover .arch-img img { transform: scale(1.04); }
   .arch-card small { font-size: 13px; color: var(--muted); }
   .arch-card b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
   .arch-card:hover b { color: var(--accent-text); }
+  .pj-more { text-align: center; margin: 48px 0 0; }
+  .pj-more [hidden] { display: none; }
 </style>
