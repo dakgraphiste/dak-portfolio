@@ -81,6 +81,21 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
         </section>
       )}
 
+      {p.range && (
+        <section class="wrap pp-sec">
+          <h2 class="pp-h2">La gamme.</h2>
+          {p.range.logo && <figure class="rg-logo" data-reveal><img src={p.range.logo} alt={`Logo ${p.client}`} loading="lazy" /></figure>}
+          <div class="rg-grid">
+            {p.range.items.map((it) => (
+              <figure class="rg-card" data-reveal style={`--rg:${it.color}`}>
+                <span class="rg-img"><img src={it.src} srcset={srcset(it.src)} sizes="(max-width: 860px) 100vw, 400px" alt={`${p.client} : ${it.name}`} loading="lazy" /></span>
+                <figcaption><b>{it.name}</b><span>{it.note}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
       {p.video && (
         <section class="wrap pp-sec">
           <video class="pp-video" controls playsinline preload="none" poster={p.video.poster} src={p.video.src} aria-label={`${p.title} : film de l'étude de cas`}></video>
@@ -165,6 +180,18 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
   .fold-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
   [data-theme="dark"] .fold { background: radial-gradient(120% 90% at 50% 30%, #2a2a2d 0%, #111 70%); }
   [data-theme="dark"] .fold-bar { background: rgba(30,30,32,.78); }
+  .rg-logo { margin: 32px 0 16px; padding: clamp(36px, 6vw, 72px); border-radius: 22px; background: var(--bg-2); display: grid; place-items: center; }
+  .rg-logo img { width: min(520px, 80%); height: auto; }
+  .rg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .rg-card { margin: 0; border-radius: 22px; overflow: hidden; background: var(--bg-2); }
+  .rg-img { display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden; }
+  .rg-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .rg-card:hover .rg-img img { transform: scale(1.04); }
+  .rg-card figcaption { display: flex; align-items: center; gap: 10px; padding: 16px 20px 18px; flex-wrap: wrap; }
+  .rg-card figcaption::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--rg); flex: none; }
+  .rg-card b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .rg-card figcaption span { color: var(--muted); font-size: 14px; margin-left: auto; }
+  @media (max-width: 860px) { .rg-grid { grid-template-columns: 1fr; } }
   .pp-video { width: 100%; border-radius: 22px; background: #000; display: block; }
   .pp-cap { margin: 10px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
   .pp-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; margin-top: 32px; }

@@ -70,7 +70,8 @@ export type Project = {
   compare?: { before: string; after: string }; // retouche : curseur avant / après
   slides?: { src: string; caption: string }[]; // extraits du dossier Behance (images 16:9 + légende)
   secret?: [string, string][]; // note « Top secret » du dossier : infos propres au projet
-  fold?: { texture: string; caption: string }; // packaging : le patron se replie en carton 3D (src/data/<slug>-dieline.json)
+  fold?: { texture: string; caption: string };
+  range?: { logo?: string; items: { src: string; name: string; note: string; color: string }[] }; // gamme de packagings (une carte par produit) // packaging : le patron se replie en carton 3D (src/data/<slug>-dieline.json)
 };
 
 const DA = 'Direction artistique & design graphique';
@@ -160,7 +161,7 @@ const PORTFOLIO: Project[] = [
     brief: "À l'occasion de Pâques, nous avons géré la communication autour de l'évènement culturel Pakinou : teasers, KV pour 12 m² et autres supports, pour promouvoir l'évènement.",
     concept: "« Lève-toi et danse. Aujourd'hui ça va chauffer. »" }),
   // Packaging & Product Design
-  make({ slug: 'ninnin', title: 'NinNin Douceurs — Packaging', client: 'NinNin Douceurs (Pause Gourmande)', category: 'Packaging', categoryLabel: 'Packaging', deliverables: 'Carton présentoir x50, patron (dieline), fichier print', image: 'ninnin', year: '2026',
+  make({ slug: 'ninnin', title: 'NinNin Douceurs — Packaging', client: 'NinNin Douceurs (Pause Gourmande)', category: 'Packaging', categoryLabel: 'Packaging', deliverables: 'Carton présentoir x50, sachets 20 g, packs x10 (arachide, cajou, coco), patrons et fichiers print', image: 'ninnin', year: '2026',
     gallery: [img('ninnin')],
     slides: [
       { src: img('ninnin-patron'), caption: 'Le patron (dieline) : carton de 22 × 10 × 10 cm, dessus détachable en présentoir.' },
@@ -168,9 +169,18 @@ const PORTFOLIO: Project[] = [
       { src: img('ninnin-dos'), caption: 'Face arrière : distributeur, contacts, code-barres et poids net.' },
       { src: img('ninnin-cotes'), caption: 'Le côté (mentions en français, anglais, espagnol et arabe) et le dessus avec sa découpe présentoir.' },
     ],
+    range: { logo: img('ninnin-logo'), items: [
+      { src: img('ninnin-sachet'), name: "Caramel d'arachide", note: 'Sachet individuel 20 g', color: '#FBBF09' },
+      { src: img('ninnin-cajou'), name: 'Caramel de cajou', note: 'Pack x10', color: '#C9AEDB' },
+      { src: img('ninnin-coco'), name: 'Coco grillé sucré', note: 'Pack x10 · 200 g', color: '#4E9447' },
+    ] },
+    brand: { logo: img('ninnin-logo'), palette: [
+      { name: 'Jaune caramel', hex: '#FBBF09' }, { name: 'Rose NinNin', hex: '#D6259B' }, { name: 'Jaune logo', hex: '#F4F020' },
+      { name: 'Bleu arachide', hex: '#2C86D0' }, { name: 'Lilas cajou', hex: '#C9AEDB' }, { name: 'Vert coco', hex: '#4E9447' },
+    ], values: ['Gourmand', 'Coloré', 'Fabriqué en Côte d’Ivoire'] },
     fold: { texture: '/packaging/ninnin/tex.webp', caption: 'Le patron imprimé se replie en carton : glisse sur la frise ou fais tourner la boîte.' },
-    brief: "NinNin Douceurs lance ses barres d'arachides caramélisées, fabriquées en Côte d'Ivoire : 50 barres de 20 g vendues en boîte présentoir, en boutique comme au comptoir.",
-    concept: "Un jaune caramel qui se voit de loin, le logo NinNin en rose, les barres et les arachides en gros plan. Le dessus se détache en présentoir (découpe ronde pour la prise en main), et toutes les mentions tiennent sur les côtés en quatre langues.", conceptLabel: 'La mission' }),
+    brief: "NinNin Douceurs fabrique en Côte d'Ivoire des barres caramélisées : arachide, cajou et coco grillé. Il fallait une gamme de packagings qui se reconnaisse d'un coup d'œil, du sachet individuel de 20 g au carton présentoir de 50 barres.",
+    concept: "Le logo NinNin en rose et jaune, une fenêtre sur la barre pour montrer le produit, et une couleur par saveur : jaune caramel pour l'arachide, lilas pour le cajou, vert pour le coco. Le carton x50 se transforme en présentoir (dessus détachable, découpe ronde pour la prise en main) et toutes les mentions tiennent sur les côtés, en quatre langues.", conceptLabel: 'La mission' }),
   make({ slug: 'trajolou', title: 'Trajolou — Packaging', client: 'Trajolou', category: 'Packaging', categoryLabel: 'Packaging', deliverables: 'Packaging de la nouvelle gamme de poupées', image: 'trajolou', gallery: [img('trajolou'), img('trajolou-ecran')], year: '2025',
     brief: "Trajolou, marque de poupées locale : le compagnon idéal pour les petites filles qui veulent des poupées aux codes internationaux, dans le respect de la culture africaine.",
     concept: "Création du packaging de la nouvelle gamme de poupées Trajolou, en restant dans l'univers des petites filles.", conceptLabel: 'La mission' }),
@@ -461,7 +471,7 @@ const TAGLINES: Record<string, string> = {
   'mitsubishi-destinator': 'Des key visuals pour un SUV taillé pour la route.',
   'posters-can-2025': 'Une série de posters pour vivre la CAN.',
   'fanmilk': 'Du contenu frais pour trois pays.',
-  'ninnin': 'Du patron au carton, en 3D.',
+  'ninnin': 'Une gamme gourmande, du sachet au carton en 3D.',
 };
 /** Phrase courte d'un projet (sinon : type de projet). */
 export const tagline = (p: Project) => TAGLINES[p.slug] || p.categoryLabel;
