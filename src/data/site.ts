@@ -165,9 +165,8 @@ const PORTFOLIO: Project[] = [
     gallery: [img('ninnin')],
     slides: [
       { src: img('ninnin-patron'), caption: 'Le patron (dieline) : carton de 22 × 10 × 10 cm, dessus détachable en présentoir.' },
-      { src: img('ninnin-face'), caption: 'Le carton imprimé, face avant.' },
+      { src: img('ninnin-presentoir'), caption: 'Le carton ouvert en présentoir, sur le comptoir.' },
       { src: img('ninnin-dos'), caption: 'Face arrière : distributeur, contacts, code-barres et poids net.' },
-      { src: img('ninnin-cotes'), caption: 'Le côté (mentions en français, anglais, espagnol et arabe) et le dessus avec sa découpe présentoir.' },
     ],
     range: { logo: img('ninnin-logo'), items: [
       { src: img('ninnin-sachet'), name: "Caramel d'arachide", note: 'Sachet individuel 20 g', color: '#FBBF09' },
