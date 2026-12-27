@@ -39,6 +39,8 @@ const details = uniq(p.gallery);
 const slides = (p.slides || []).filter((x) => uniq([x.src]).length);
 const posts = uniq(p.posts || []);
 const title = p.title.replace(/ — .*$/, '');
+// type de projet présélectionné sur la page Contact
+const ASK: Record<string, string> = { 'Identité': 'identite', 'Réseaux sociaux': 'reseaux', 'Campagnes': 'campagne', 'Packaging': 'packaging', 'Affiches': 'affiche', 'Édition': 'edition', 'Retouche': 'retouche' };
 const YEAR = new Date().getFullYear();
 const subtitle = p.title.includes(' — ') ? p.title.split(' — ').slice(1).join(' — ') : filled(p.client) && p.client !== title ? `Pour ${p.client}` : '';
 const storyData = p.story ? Object.entries(STORIES).find(([k]) => k.endsWith(`/${p.slug}.json`))?.[1] : null;
@@ -130,7 +132,7 @@ const themeVars = p.theme ? `--p1:${p.theme.p1};--p2:${p.theme.p2}` : '';
     </>
     )}
 
-    <p class="wrap pp-out">{p.behance && <a href={p.behance} target="_blank" rel="noopener noreferrer" class="btn btn-line">Voir sur Behance ↗</a>}<a href="/contact" class="btn btn-fg">Un projet similaire ? Parlons-en</a></p>
+    <p class="wrap pp-out">{p.behance && <a href={p.behance} target="_blank" rel="noopener noreferrer" class="btn btn-line">Voir sur Behance ↗</a>}<a href={`/contact?type=${ASK[p.category]}`} class="btn btn-fg">Un projet similaire ? Parlons-en</a></p>
 
     <section class="wrap pp-nextwrap" aria-label="Projet suivant">
       <a href={`/projets/${next.slug}`} class="tile tile-wide pp-next">

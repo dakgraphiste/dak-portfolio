@@ -378,31 +378,77 @@ if (!reduced) {
   }
 }
 
-/* ---------- formulaire de contact (page Contact) ---------- */
+/* ---------- transition entre pages : l'image du projet cliqué devient la couverture ---------- */
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/projets/"]');
+  if (!a || e.defaultPrevented) return;
+  document.querySelectorAll<HTMLElement>('[data-vt]').forEach((o) => { o.style.viewTransitionName = 'none'; });
+  const pic = a.matches('.wall-card, .sv-pic') ? a.querySelector<HTMLElement>('img') : a.querySelector<HTMLElement>('.tile-img, .arch-img');
+  const cover = document.querySelector<HTMLElement>('.pp-cover img');
+  if (!pic) return;
+  if (cover) cover.style.viewTransitionName = 'none';
+  pic.dataset.vt = ''; pic.style.viewTransitionName = 'cover';
+});
 
-  const form = document.querySelector<HTMLFormElement>('[data-form]');
+/* ---------- page Contact : phrase à compléter, envoyée par e-mail ou WhatsApp ---------- */
+const form = document.querySelector<HTMLFormElement>('[data-form]');
 if (form) {
   const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const val = (n: string) => String(new FormData(form).get(n) || '').trim();
+
+  // chaque champ prend la largeur de son texte, pour se lire comme une phrase
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-fit]')];
+  const ruler = document.createElement('span');
+  ruler.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';
+  form.append(ruler);
+  const fit = (f: HTMLInputElement | HTMLSelectElement) => {
+    ruler.style.font = getComputedStyle(f).font; ruler.style.letterSpacing = getComputedStyle(f).letterSpacing;
+    ruler.textContent = f instanceof HTMLSelectElement ? f.selectedOptions[0].text : f.value || f.placeholder;
+    f.style.width = `${Math.ceil(ruler.offsetWidth) + (f instanceof HTMLSelectElement ? 30 : 6)}px`;
+  };
+  const fitAll = () => fields.forEach(fit);
+  fields.forEach((f) => f.addEventListener('input', () => fit(f)));
+  document.fonts.ready.then(fitAll); addEventListener('resize', fitAll); fitAll();
+
+  // /contact?type=packaging : le bon type de projet est déjà choisi
+  const wanted = new URLSearchParams(location.search).get('type');
+  const type = form.querySelector<HTMLSelectElement>('[name="type"]')!;
+  const opt = wanted && [...type.options].find((o) => o.dataset.key === wanted);
+  if (opt) { opt.selected = true; fit(type); }
+
+  const sentence = () => {
+    const nom = val('nom'), marque = val('marque'), msg = val('message');
+    return `Bonjour Davy,${nom ? ` je m’appelle ${nom}.` : ''} J’ai besoin ${val('type')}${marque ? ` pour ${marque}` : ''}, ${val('delai')}. Budget : ${val('budget')}.${msg ? `\n\n${msg}` : ''}`;
+  };
+  form.querySelector<HTMLAnchorElement>('[data-wa]')?.addEventListener('click', (e) => {
+    const a = e.currentTarget as HTMLAnchorElement;
+    a.href = `${a.dataset.wa}?text=${encodeURIComponent(sentence())}`;
+  });
+
   let lastSend = 0;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const trap = form.querySelector<HTMLInputElement>('[name="_gotcha"]');
-    if (trap && trap.value) return; // robot détecté : on ignore
-    if (Date.now() - lastSend < 15000) { status.textContent = 'Message déjà envoyé, merci de patienter quelques secondes.'; return; }
-    lastSend = Date.now();
+    if (val('_gotcha')) return; // robot détecté : on ignore
     if (form.action.includes('VOTRE_ID')) {
-      const d = new FormData(form);
-      const body = [...d.entries()].map(([k, v]) => `${k} : ${v}`).join('\n');
-      window.location.href = `mailto:dakgraphiste@gmail.com?subject=${encodeURIComponent('Nouveau projet')}&body=${encodeURIComponent(body)}`;
+      const mail = val('email');
+      window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Nouveau projet')}&body=${encodeURIComponent(sentence() + (mail ? `\n\nMon e-mail : ${mail}` : ''))}`;
+      status.textContent = 'Ton application e-mail s’ouvre avec le message prêt à envoyer. Sinon, passe par WhatsApp.';
       return;
     }
+    if (Date.now() - lastSend < 15000) { status.textContent = 'Message déjà envoyé, merci de patienter quelques secondes.'; return; }
+    lastSend = Date.now();
     status.textContent = 'Envoi…';
+    const fail = () => { status.textContent = `L’envoi a échoué. Écris-moi à ${form.dataset.mail} ou sur WhatsApp.`; lastSend = 0; };
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      status.textContent = res.ok ? 'Message envoyé — merci ! Je te réponds vite.' : "Oups, l'envoi a échoué. Écris-moi à dakgraphiste@gmail.com.";
-      if (res.ok) form.reset();
-    } catch { status.textContent = "Oups, l'envoi a échoué. Écris-moi à dakgraphiste@gmail.com."; }
+      if (!res.ok) return fail();
+      status.textContent = 'Message envoyé, merci ! Je te réponds vite.';
+      form.reset(); fitAll();
+    } catch { fail(); }
   });
 }
 
 export { gsap, ScrollTrigger, lenis, reduced, finePointer };
+
+/* ---------- accueil : chargé seulement sur cette page ---------- */
+if (document.querySelector('[data-wall]')) import('./home');

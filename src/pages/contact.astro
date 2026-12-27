@@ -1,71 +1,75 @@
 ---
+// Contact : une phrase à compléter, puis envoi par WhatsApp ou e-mail.
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site';
+const TYPES = [
+  ['identite', 'd’une identité visuelle'], ['campagne', 'd’une campagne'], ['reseaux', 'de visuels réseaux sociaux'], ['packaging', 'd’un packaging'],
+  ['affiche', 'd’une affiche'], ['edition', 'd’une mise en page'], ['retouche', 'd’une retouche photo'], ['formation', 'd’une formation'], ['autre', 'd’autre chose'],
+];
+const DELAIS = ['sans urgence', 'dès que possible', 'd’ici un mois', 'd’ici trois mois'];
+const BUDGETS = ['à définir ensemble', 'moins de 100 000 FCFA', '100 000 à 300 000 FCFA', '300 000 à 700 000 FCFA', 'plus de 700 000 FCFA'];
 ---
 <Base title="Contact — devis et projets" footer={false} whatsapp={false} description="Contacter Davy Aymard Kouassi (Dak.graphiste), graphiste à Abidjan : identité visuelle, affiches, réseaux sociaux, formations." image="/images/og/contact.jpg">
-  <section class="ct" data-ct>
-    <div class="ct-inner">
-      <span class="ct-kick" data-reveal>Contact · {SITE.city}</span>
-      <h1 class="ct-title" data-lines><span class="line-mask"><span>Un projet</span></span><span class="line-mask"><span>en tête ?</span></span></h1>
-      <p class="ct-lead" data-reveal=".3">Écris-moi : je te réponds avec quelques questions pour cadrer ton projet ou ta formation. Le plus rapide : <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:4px">WhatsApp</a>.</p>
+  <section class="wrap ct">
+    <header class="ct-head">
+      <p class="ct-kick" data-reveal>Contact · {SITE.city}</p>
+      <h1 data-lines><span class="line-mask"><span>Un projet en tête ?</span></span></h1>
+      <p class="ct-lead" data-reveal=".15">Complète la phrase, je te réponds avec quelques questions.</p>
+    </header>
 
-      <form class="ct-form" action={SITE.formAction} method="POST" data-form>
-        <!-- piège anti-spam : champ invisible que seuls les robots remplissent -->
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
-        <div class="glass">
-          <label for="email" class="sr-only">Ton adresse email</label>
-          <input id="email" name="email" type="email" required maxlength="120" placeholder="ton@email.com" autocomplete="email" />
-          <button type="submit" class="gbtn">Envoyer</button>
-        </div>
-        <details class="ct-more">
-          <summary>Ou remplir le formulaire détaillé</summary>
-          <div class="fields">
-            <label>Nom<input name="nom" type="text" autocomplete="name" maxlength="100" /></label>
-            <label>Type de projet<select name="type"><option>Identité visuelle</option><option>Affiche / print</option><option>Publicité / packaging</option><option>Réseaux sociaux</option><option>Retouche photo</option><option>Formation</option><option>Autre</option></select></label>
-            <label>Budget<select name="budget"><option>Je ne sais pas encore</option><option>Moins de 100 000 FCFA</option><option>100 000 – 300 000 FCFA</option><option>300 000 – 700 000 FCFA</option><option>Plus de 700 000 FCFA</option></select></label>
-            <label>Délai souhaité<input name="delai" type="text" placeholder="ex. mars 2027" maxlength="60" /></label>
-            <label class="full">Message<textarea name="message" rows="4" maxlength="3000"></textarea></label>
-          </div>
-        </details>
-        <p class="status" role="status" data-status></p>
-      </form>
-
-      <div class="ct-links">
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-        <a href={SITE.phoneHref}>{SITE.phone}</a>
-        <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-        <a href={SITE.behance} target="_blank" rel="noopener noreferrer">Behance ↗</a>
-        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        <a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+    <form class="ct-form" action={SITE.formAction} method="POST" data-form data-mail={SITE.email} data-reveal=".25">
+      <!-- piège anti-spam : champ invisible que seuls les robots remplissent -->
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+      <p class="ct-phrase">
+        Bonjour Davy, je m’appelle <input data-fit name="nom" type="text" placeholder="ton nom" aria-label="Ton nom" autocomplete="name" maxlength="60" />. J’ai besoin <select data-fit name="type" aria-label="Type de projet">{TYPES.map(([k, t]) => <option data-key={k}>{t}</option>)}</select>{' '}pour <input data-fit name="marque" type="text" placeholder="ta marque" aria-label="Ta marque ou ton projet" autocomplete="organization" maxlength="60" />,{' '}<select data-fit name="delai" aria-label="Délai">{DELAIS.map((t) => <option>{t}</option>)}</select>. Budget : <select data-fit name="budget" aria-label="Budget">{BUDGETS.map((t) => <option>{t}</option>)}</select>.
+      </p>
+      <div class="ct-more">
+        <label>Un détail à ajouter ? <small>(facultatif)</small><textarea name="message" rows="2" maxlength="3000"></textarea></label>
+        <label>Ton e-mail<input name="email" type="email" required maxlength="120" placeholder="ton@email.com" autocomplete="email" /></label>
       </div>
+      <div class="ct-send">
+        <a class="btn btn-fg" href={SITE.whatsapp} data-wa={SITE.whatsapp} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
+        <button type="submit" class="btn btn-line">Envoyer par e-mail</button>
+        <p class="ct-status" role="status" data-status></p>
+      </div>
+    </form>
+
+    <div class="ct-links">
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a href={SITE.phoneHref}>{SITE.phone}</a>
+      <a href={SITE.behance} target="_blank" rel="noopener noreferrer">Behance ↗</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
     </div>
   </section>
 </Base>
 
-<style is:global>
-  .ct { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 130px 20px 80px; background: var(--bg); color: var(--fg); }
-  .ct-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
-  .ct-kick { font-size: 15px; font-weight: 500; color: var(--muted); }
-  .ct-title { margin: 0; font-size: clamp(52px, 8vw, 104px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
-  .ct-lead { margin: 0; max-width: 540px; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; color: var(--muted); }
-  .ct-lead a { color: var(--accent-text); }
-  .ct-form { width: 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; text-align: left; }
-  .glass { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 24px; border-radius: 980px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s; }
-  .glass:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
-  .glass input { flex: 1 1 auto; min-width: 0; height: 52px; border: 0; background: transparent; color: inherit; font: 500 19px var(--font-body); outline: none; }
-  .glass input::placeholder { color: var(--muted); }
-  .gbtn { flex: 0 0 auto; min-height: 52px; padding: 0 28px; border-radius: 980px; border: 0; background: var(--fg); color: var(--bg); font-weight: 500; font-size: 16px; cursor: pointer; transition: background-color .3s; }
-  .gbtn:hover { background: var(--accent); color: #fff; }
-  .ct-more summary { cursor: pointer; text-align: center; color: var(--accent-text); list-style: none; padding: 10px; font-size: 15px; }
-  .ct-more summary::-webkit-details-marker { display: none; }
-  .ct-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
-  .fields label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
-  .fields .full { grid-column: 1 / -1; }
-  .fields input, .fields select, .fields textarea { min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); color: inherit; font: 16px var(--font-body); }
-  .fields input:focus, .fields select:focus, .fields textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  @media (max-width: 600px) { .fields { grid-template-columns: 1fr; } .glass { flex-wrap: wrap; border-radius: 22px; padding: 10px; } .glass input { padding-left: 10px; } .gbtn { width: 100%; } }
-  .status { margin: 0; text-align: center; min-height: 1.4em; font-weight: 500; }
-  .ct-links { display: flex; gap: 10px 26px; flex-wrap: wrap; justify-content: center; font-size: 15px; color: var(--muted); margin-top: 18px; }
+<style>
+  .ct { max-width: 1080px; min-height: 100svh; padding-top: clamp(104px, 11vw, 140px); padding-bottom: 88px; display: flex; flex-direction: column; gap: clamp(32px, 4vw, 48px); }
+  .ct-head { display: flex; flex-direction: column; gap: 14px; }
+  .ct-kick { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(44px, 7vw, 92px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .ct-lead { margin: 0; font-size: clamp(17px, 1.5vw, 20px); color: var(--muted); }
+  .ct-form { position: relative; display: flex; flex-direction: column; gap: 32px; }
+  .ct-phrase { margin: 0; font-size: clamp(25px, 3.3vw, 42px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.55; }
+  .ct-phrase input, .ct-phrase select { font: inherit; letter-spacing: inherit; line-height: 1.25; height: 1.35em; max-width: 100%; padding: 0; margin: 0; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background-color: transparent; color: var(--accent-text); vertical-align: baseline; transition: border-color .25s; }
+  .ct-phrase select { appearance: none; -webkit-appearance: none; padding-right: 26px; cursor: pointer; text-overflow: ellipsis;
+    background: linear-gradient(45deg, transparent 50%, var(--accent-text) 50%) right 8px top 58% / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--accent-text) 50%) right 1px top 58% / 7px 7px no-repeat; }
+  .ct-phrase option { font-size: 16px; color: #1D1D1F; background: #fff; }
+  .ct-phrase input::placeholder { color: var(--muted); opacity: .75; }
+  .ct-phrase :is(input, select):hover, .ct-phrase :is(input, select):focus { border-color: var(--accent); outline: none; }
+  .ct-more { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+  .ct-more label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; }
+  .ct-more small { font-size: 14px; font-weight: 400; color: var(--muted); display: contents; }
+  .ct-more :is(input, textarea) { width: 100%; min-height: 52px; padding: 14px 16px; border: 1px solid transparent; border-radius: 14px; background: var(--bg-2); color: inherit; font: 16px/1.4 var(--font-body); resize: vertical; }
+  .ct-more :is(input, textarea):focus { outline: 2px solid var(--accent); }
+  .ct-more ::placeholder { color: var(--muted); }
+  .ct-send { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ct-send .btn-line { background: transparent; }
+  .ct-send .btn { min-height: 52px; padding: 0 26px; font-size: 16px; }
+  .ct-status { margin: 0; font-size: 15px; color: var(--muted); flex-basis: 100%; min-height: 1.5em; }
+  .ct-links { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); display: flex; gap: 10px 26px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
   .ct-links a:hover { color: var(--fg); }
+  @media (max-width: 700px) { .ct-more { grid-template-columns: 1fr; } .ct-send .btn-line { background: transparent; }
+  .ct-send .btn { flex: 1 1 100%; } }
 </style>

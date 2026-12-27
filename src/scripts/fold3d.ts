@@ -10,7 +10,7 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
-export function mountFold(root: HTMLElement, opts: { texture: string; auto?: boolean } ) {
+export function mountFold(root: HTMLElement, opts: { texture: string; auto?: boolean; onReady?: () => void; margin?: number; shift?: number } ) {
   const canvasHost = root.querySelector<HTMLElement>('[data-fold-canvas]') || root;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -43,7 +43,7 @@ export function mountFold(root: HTMLElement, opts: { texture: string; auto?: boo
   scene.add(ground);
 
   // ---------- Le patron ----------
-  const tex = new THREE.TextureLoader().load(opts.texture, () => (dirty = true));
+  const tex = new THREE.TextureLoader().load(opts.texture, () => { dirty = true; opts.onReady?.(); });
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const T = DIE.tex;
@@ -133,10 +133,13 @@ export function mountFold(root: HTMLElement, opts: { texture: string; auto?: boo
     const R = lerp(Rf * 0.8, Rc * lerp(1.25, 1.08, clamp01((p - 0.8) / 0.2)), up);
     const vfov = THREE.MathUtils.degToRad(camera.fov) / 2;
     const hfov = Math.atan(Math.tan(vfov) * camera.aspect);
-    const dist = R / Math.sin(Math.min(vfov, hfov));
+    // rabat encore ouvert : on recule et on monte un peu pour le garder dans le cadre
+    const lid = opts.margin ? up * (1 - ease(clamp01((p - 0.66) / 0.26))) : 0;
+    const dist = (R * (1 + 0.42 * lid) * (camera.aspect < 1 ? 1 : opts.margin ?? 1)) / Math.sin(Math.min(vfov, hfov));
     const elev = lerp(1.05, 0.36, up) + pitch;
     const az = lerp(0.12, 0.42, up) + yaw;
     const target = fc.lerp(cc, up);
+    target.y += lid * Rc * 0.42;
     camera.position.set(target.x + dist * Math.cos(elev) * Math.sin(az), target.y + dist * Math.sin(elev), target.z + dist * Math.cos(elev) * Math.cos(az));
     camera.lookAt(target);
     dirty = true;
@@ -149,7 +152,7 @@ export function mountFold(root: HTMLElement, opts: { texture: string; auto?: boo
     w = rw; h = rh;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.setViewOffset(w, h, 0, h * 0.06, w, h); // laisse de la place à la barre de lecture en bas
+    camera.setViewOffset(w, h, 0, h * (opts.shift ?? 0.06), w, h); // laisse de la place à la barre de lecture en bas
     camera.updateProjectionMatrix();
     dirty = true;
   };
